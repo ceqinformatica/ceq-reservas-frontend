@@ -2176,7 +2176,11 @@
             // aparezca como ocupado y la persona pueda elegir otro sin recargar la página.
             // Los datos personales que ya escribió se conservan.
             const fechaElegida = diaSeleccionado;
-            mostrarError((data.error || 'Ese horario ya no está disponible') + '. Se actualizaron los horarios: elegí otro turno.', true);
+            // Si es un reintento de una reserva propia que ya quedó guardada (se perdió la
+            // respuesta), no hay que pedirle que elija otro turno.
+            mostrarError(data.ya_reservada
+              ? data.error
+              : (data.error || 'Ese horario ya no está disponible') + '. Se actualizaron los horarios: elegí otro turno.', true);
             await cargarReservas();
             ultimaActualizacion = Date.now();
             actualizarCalendario();
