@@ -34,7 +34,7 @@
 
 /* ---------- Base ---------- */
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 88px; }
+html { overflow-y: scroll; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 88px; }
 body { font: 400 16px/1.6 var(--f); background: var(--cielo); color: var(--texto); min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
 main { flex: 1 0 auto; }
 a { color: inherit; }
@@ -43,36 +43,92 @@ h1, h2, h3, h4 { color: var(--marino); line-height: 1.2; overflow-wrap: break-wo
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 
-/* ---------- Barra (la misma de la web del CEQ) ---------- */
-.topbar { background: rgba(255, 255, 255, .76); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 50; }
-@media (prefers-reduced-transparency: reduce) { .topbar { background: var(--blanco); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.topbar-in { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--marino); }
-.marca img { width: 40px; height: 40px; display: block; }
-.marca b { font-size: 20px; line-height: 1.5; font-weight: 800; letter-spacing: -.01em; }
-.menu { display: flex; align-items: center; gap: 22px; list-style: none; font-size: 14px; line-height: 1.5; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--marino); }
-.menu a { display: block; color: inherit; text-decoration: none; padding: 6px 0; }
-.menu a:hover { color: var(--azul); }
-.menu a[aria-current] { color: var(--azul); position: relative; }
-.menu a[aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px; background: var(--azul); }
-.menu .admin, .menu-boton { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--marino); border-radius: 5px; padding: 6px 12px; }
-.menu .admin:hover, .menu-boton:hover { border-color: var(--azul); }
-.menu-boton { display: none; background: none; color: var(--marino); font: 600 14px/1.5 var(--f); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; }
-.topbar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 899px) {
-  .topbar-in { padding: 8px 16px; flex-wrap: wrap; row-gap: 0; }
-  .marca { gap: 8px; min-height: 44px; }
-  .marca img { width: 34px; height: 34px; }
-  .marca b { font-size: 18px; }
-  .menu-boton { display: inline-flex; min-height: 44px; }
-  #menu { display: none; flex-basis: 100%; max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; }
-  #menu.abierto { display: block; }
-  .menu { display: block; padding: 4px 0 12px; }
-  .menu > li + li { border-top: 1px solid var(--linea); }
-  .menu a { padding: 12px 4px; }
-  .menu a[aria-current]::after { display: none; }
-  .menu .admin { display: flex; justify-content: center; margin-top: 12px; padding: 10px 12px; }
+/* ---------- Barra: copia de la de la web del CEQ (ceq-web, diseno/estilos.css y sitio.js).
+   Si allá cambia la barra, copiar el cambio acá. ---------- */
+/* La web usa esta lista de fuentes y no --f: así la barra se ve igual aunque Inter no cargue */
+.barra { font-family: Inter, system-ui, sans-serif; --ceq-font-family--inter: "Inter", sans-serif; }
+.barra :focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.barra{background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:50}
+.barra-in{max-width:1200px;margin:0 auto;padding:10px 20px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{display:flex;align-items:center;gap:10px;color:var(--marino);text-decoration:none}
+.marca img{width:40px;height:40px;display:block}
+.marca b{font-size:20px;line-height:1.5;font-weight:800;letter-spacing:-.01em}
+.menu,.submenu{list-style:none;margin:0;padding:0}
+.menu{display:flex;align-items:center;gap:22px;font-size:14px;line-height:1.5;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--marino)}
+.menu a{color:inherit;text-decoration:none}
+.menu-enlace{display:block;padding:6px 0}
+.menu a:hover,.submenu-boton:hover{color:var(--azul)}
+.menu .menu-enlace[aria-current],.con-submenu:has([aria-current])>.menu-enlace{color:var(--azul);position:relative}
+.menu .menu-enlace[aria-current]::after,.con-submenu:has([aria-current])>.menu-enlace::after{content:"";position:absolute;inset:auto 0 0;height:2px;border-radius:2px;background:var(--azul)}
+.menu .menu-reservas,.menu-boton{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;border:1px solid var(--marino);border-radius:5px;padding:6px 12px}
+.menu .menu-reservas:hover,.menu-boton:hover{border-color:var(--azul)}
+.menu-boton{display:none;background:none;color:var(--marino);font:600 14px/1.5 var(--ceq-font-family--inter);letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
+.barra svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.con-submenu{display:flex;align-items:center;position:relative}
+.submenu-boton{display:flex;align-items:center;justify-content:center;width:24px;height:33px;margin-right:-6px;padding:0;background:none;border:0;color:inherit;cursor:pointer}
+/* Acá los botones heredan la fuente; en la web no. Este no tiene texto */
+.submenu-boton{font-family:revert}
+.submenu-boton svg{width:11px;height:11px}
+.submenu-boton[aria-expanded=true] svg{transform:rotate(180deg)}
+.submenu{display:none}
+.submenu-boton[aria-expanded=true]+.submenu{display:block}
+@media (min-width:900px){
+  .submenu{position:absolute;top:100%;left:-14px;min-width:250px;padding:8px;background:#fff;border:1px solid var(--linea);border-radius:12px;box-shadow:0 12px 28px rgba(23,56,116,.14)}
+  .submenu .menu-enlace{padding:8px 10px;border-radius:8px;font-size:13px}
+  .submenu .menu-enlace:hover{background:var(--tarjeta)}
+  .submenu .menu-enlace[aria-current]{background:var(--tarjeta)}.submenu .menu-enlace::after{display:none}
 }
+@media (max-width:899px){
+  .barra-in{padding:8px 16px;flex-wrap:wrap}
+  .marca{gap:8px}
+  .marca img{width:34px;height:34px}
+  .marca b{font-size:18px}
+  .menu-boton{display:inline-flex;min-height:40px}
+  #menu{display:none;flex-basis:100%;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto}
+  #menu.abierto{display:block}
+  .menu{display:block;padding:4px 0 12px}
+  .menu>li+li{border-top:1px solid var(--linea)}
+  .menu-enlace{padding:12px 4px}
+  .menu .menu-enlace::after{display:none!important}
+  .con-submenu{flex-wrap:wrap}
+  .con-submenu>.menu-enlace{flex:1}
+  .submenu-boton{width:48px;height:45px;margin:0}
+  .submenu-boton svg{width:14px;height:14px}
+  .submenu{flex-basis:100%;padding:0 0 10px 14px}
+  .submenu .menu-enlace{padding:10px 4px;font-size:13px}
+  .menu .menu-reservas{display:flex;justify-content:center;margin-top:12px;padding:10px 12px}
+}
+/* Propio de Reservas: en la web el botón "Reservas" abre esta página; acá es la página actual */
+.menu .menu-reservas[aria-current]{color:var(--azul);border-color:var(--azul)}
+/* Táctil */
+@media(max-width:899px),(pointer:coarse){
+  .marca{min-height:44px}.menu-boton{min-height:44px}
+}
+@media(min-width:900px) and (pointer:coarse){.menu-enlace{padding-block:12px}.submenu-boton{width:44px;height:44px}.menu .menu-reservas{min-height:44px}.submenu .menu-enlace{padding-block:12px}}
+/* Con el menú del celular abierto, la página queda desenfocada detrás */
+.barra:has(#menu.abierto){background:rgba(255,255,255,.95)}
+@media(max-width:899px){body:has(#menu.abierto)::after{content:"";position:fixed;inset:0;z-index:40;background:rgba(23,56,116,.14);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}}
+@media(prefers-reduced-transparency:reduce){.barra{background:#fff}}
+/* Transiciones. La curva se llama --curva porque acá --suave es un color */
+@media (prefers-reduced-motion:no-preference){
+  .barra{--curva:cubic-bezier(.22,.8,.24,1)}
+  body:has(#menu.abierto)::after{animation:llegar .24s ease-out}
+  .submenu-boton[aria-expanded=true]+.submenu,#menu.abierto{animation:bajar .24s var(--curva)}
+  .submenu-boton svg{transition:transform .36s var(--curva),scale .3s var(--curva)}
+  .menu-enlace,.menu-reservas,.menu-boton{transition:background-color .2s ease,color .2s ease,border-color .2s ease,scale .3s var(--curva)}
+  .marca{transition:scale .3s var(--curva)}
+  /* "tocado" lo pone menu.js: con el dedo, :active llega recién al soltar */
+  :is(.menu-reservas,.menu-boton,.marca):is(.tocado,:active){scale:1.06;transition-duration:.12s}
+  @supports (animation-timeline:scroll()){
+    .barra{animation:sombra linear both;animation-timeline:scroll();animation-range:0 90px}
+  }
+}
+:is(.menu-enlace,.submenu-boton):is(.tocado,:active){opacity:.6}
+@media (prefers-reduced-motion:reduce){.barra :is(a,button):is(.tocado,:active){opacity:.7}}
+@keyframes bajar{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes sombra{to{box-shadow:0 6px 24px rgba(23,56,116,.12)}}
+@keyframes llegar{from{opacity:0}}
+@media print{.barra{display:none}}
 
 /* ---------- Portada y contenedor ---------- */
 .portada-in, .contenido, .angosto, .cinta-anuncio { width: calc(100% - 2 * var(--margen)); margin-inline: auto; }

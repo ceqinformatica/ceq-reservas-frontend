@@ -10,13 +10,14 @@ La dirección vieja, `reservas.ceq-una.com`, redirige a la nueva conservando lo 
 |---|---|
 | `index.html` | Página pública: calendario, formulario de reserva, lista de espera de los días llenos, cuenta regresiva de las aperturas programadas y "Reportar un problema". |
 | `cancelar.html` | Cancelar una reserva con el código o con el enlace "Cancelar mi reserva" de los correos. |
-| `admin.html` | Panel de administración (reservas, bloqueos, meses, prioridad, exportar a Excel y reportes). Con la contraseña del admin supremo aparece además la pestaña **Avanzado** (espacios, eliminar registros, actividad y seguridad). |
+| `admin.html` | Panel de administración, con el enlace "Administración" al pie de las páginas (reservas, bloqueos, meses, prioridad, exportar a Excel y reportes). Con la contraseña del admin supremo aparece además la pestaña **Avanzado** (espacios, eliminar registros, actividad y seguridad). |
 | `terminos.html`, `privacidad.html` | Términos y condiciones y Política de privacidad (enlazadas al pie de la página y debajo del botón de reservar). Si cambian las reglas (turnos, límites, plazos), actualizar también estos textos. |
 | `estilos.css` | Diseño compartido de las páginas públicas (igual al de la web del CEQ): tipografía, colores, barra, botones, campos y pie. |
-| `menu.js` | Botón "Menú" de la barra en el celular. |
+| `menu.js` | La barra de arriba (copia de la de la web): menú del celular y submenú "Documentos". Si cambia la barra de la web, hay que copiar el cambio en las páginas, `estilos.css` y `menu.js`. |
 | `fuentes/` | La tipografía Inter (con su licencia), servida desde acá. |
 | `vercel.json` | Cabeceras de seguridad que agrega Vercel (entre otras, impide que el panel de administración se pueda mostrar dentro de otra página) y la redirección de la dirección vieja. |
 | `pruebas/revisar-paginas.js` | Revisión automática que GitHub corre sola con cada cambio (archivo `.github/workflows/revisar.yml`): que el JavaScript de las páginas no tenga errores, que no haya enlaces rotos entre páginas y que `vercel.json` sea válido. ✅ = todo bien; ❌ = mirar la pestaña **Actions**. |
+| `logo-barra.png` | El mismo archivo de logo que usa la barra de la web. |
 | `logo-ceq.png`, `favicon.ico`, `favicon-192.png`, `apple-touch-icon.png` | Logo e íconos del sitio. |
 
 Los colores se cambian en `:root`, al principio de `estilos.css` (`pantalla.html` y `admin.html` tienen su propia copia de esas variables). Al editar `estilos.css` o `menu.js` hay que subir el número de `?v=` con que los enlazan las páginas.
