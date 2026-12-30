@@ -173,7 +173,7 @@
 
     /* ---------- Ventanas (modales) ---------- */
     .modal { display: none; position: fixed; inset: 0; background: rgba(18,42,88,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
-    .modal-caja { background: var(--blanco); border-radius: var(--radio); padding: clamp(20px, 2.6vw, 34px); max-width: 500px; width: 100%; max-height: 90vh; max-height: 90dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; box-shadow: var(--sombra); }
+    .modal-caja { clip-path: inset(0 round var(--radio)); scrollbar-width: thin; scrollbar-color: #a9c9ee transparent; background: var(--blanco); border-radius: var(--radio); padding: clamp(20px, 2.6vw, 34px); max-width: 500px; width: 100%; max-height: 90vh; max-height: 90dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; box-shadow: var(--sombra); }
     .modal-caja h3 { font-size: clamp(21px, 1.8vw, 26px); font-weight: 800; letter-spacing: -.01em; }
     .modal-caja p { font-size: 15px; }
     #textoAvisoEspacio { display: grid; gap: 14px; }
