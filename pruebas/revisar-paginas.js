@@ -45,6 +45,8 @@ for (const pagina of paginas) {
 for (const hoja of fs.readdirSync(raiz).filter(f => f.endsWith('.css'))) {
   const css = fs.readFileSync(path.join(raiz, hoja), 'utf8');
   for (const [, archivo] of css.matchAll(/url\(\s*["']?(?!data:)([^"')?#\s]+)/g)) {
+    // La letra se pide primero a la web del CEQ; el archivo propio es el respaldo y se revisa igual
+    if (archivo.startsWith('https://ceq-una.com/')) continue;
     if (!archivo.startsWith('/') && fs.existsSync(path.join(raiz, archivo))) ok(`${hoja}: el archivo ${archivo} existe`);
     else falla(`${hoja}: usa ${archivo}, que no existe o empieza con "/"`);
   }
