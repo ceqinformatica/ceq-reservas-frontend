@@ -16,6 +16,8 @@
 
 <link rel="preload" href="fuentes/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 
+  <link rel="stylesheet" href="encuesta.css?v=1">
+  <script src="encuesta.js?v=1"></script>
   <style>
   @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fuentes/InterVariable.woff2) format("woff2"); }
     /* Mismo diseño que index.html (identidad de la web oficial del CEQ) */
@@ -465,6 +467,47 @@
     .bloque-cab div { display: flex; gap: 6px; }
     .novedades-estado { font-size: 14px; font-weight: 600; }
     .novedades-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+    /* Encuestas (clases propias: .novedades-editor la escucha la vista previa de novedades) */
+    .enc-lista { display: grid; gap: 10px; margin-top: 14px; }
+    .enc-item { border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+    .enc-item strong { color: var(--marino); font-size: 16px; }
+    .enc-datos { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; color: var(--suave); }
+    .enc-estado { font-weight: 700; border-radius: 999px; padding: 3px 10px; background: #E4E9F1; color: var(--marino); }
+    .enc-estado.publicada { background: var(--ok-bg); color: var(--ok); }
+    .enc-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 16px; align-items: start; }
+    .enc-editor .espacio-card { border: 1px solid var(--linea); min-width: 0; }
+    .enc-editor input[type="date"] { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--linea); border-radius: var(--radio-chico); font: inherit; font-size: 14px; background: var(--blanco); color: var(--texto); }
+    .enc-editor textarea.corto { resize: vertical; }
+    .enc-pregunta { background: var(--tarjeta); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .enc-pregunta .config-turno { grid-template-columns: minmax(0, 1fr) auto; }
+    .enc-pregunta .config-turnos input { min-width: 0; }
+    .enc-preguntas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .enc-previa { position: sticky; top: 76px; display: grid; gap: 8px; min-width: 0; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .enc-previa .cq-caja { border: 1px solid var(--linea); }
+    .enc-barra { grid-column: 1 / -1; margin-top: 0; }
+    .enc-filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 12px 0; }
+    .enc-filtros label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--marino); }
+    .enc-filtros input { padding: 8px 10px; border: 1px solid var(--linea); border-radius: var(--radio-chico); font: inherit; font-size: 14px; background: var(--blanco); color: var(--texto); }
+    .enc-resultado { border: 1px solid var(--linea); border-radius: 12px; padding: 16px; margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+    .enc-resultado h4 { margin: 0; }
+    .enc-numero { font-size: 30px; font-weight: 600; color: var(--azul); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .enc-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .enc-fila span:nth-child(2) { color: var(--suave); white-space: nowrap; }
+    .enc-riel { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--tarjeta); overflow: hidden; }
+    .enc-riel i { display: block; height: 100%; background: var(--azul); border-radius: 4px; }
+    .enc-comentarios { list-style: none; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .enc-comentarios li { background: var(--tarjeta); border-radius: 10px; padding: 10px 12px; font-size: 14px; white-space: pre-line; }
+    .enc-comentarios small { display: block; color: var(--suave); font-size: 12px; }
+    @media (max-width: 1100px) {
+      .enc-editor { grid-template-columns: minmax(0, 1fr); }
+      .enc-previa { position: static; max-height: none; }
+    }
+    @media (max-width: 640px) {
+      .enc-editor .espacio-card { padding: 12px 10px; }
+      .enc-barra { padding: 10px; gap: 8px; }
+      .enc-filtros label { flex: 1 1 130px; min-width: 0; }
+      .enc-filtros input { width: 100%; min-width: 0; }
+    }
     /* Personalización: reglas, textos de la página y correos */
     .regla-dias { display: flex; flex-wrap: wrap; gap: 6px 12px; }
     .regla-dias label.check { font-weight: 500; }
@@ -1042,6 +1085,24 @@
               <div class="vista-caja" id="novVista"></div>
             </div>
           </div>
+
+          <h3 class="mt">Encuestas</h3>
+          <p class="nota">
+            Preguntas cortas para saber qué opina la gente de la página de reservas. Se contestan ahí mismo,
+            con un toque, y son anónimas: no se guarda nombre, correo ni número de reserva. Cada respuesta
+            queda guardada apenas se marca. Puede haber una sola publicada a la vez.
+          </p>
+          <div id="encAviso" class="aviso-terminos" role="status" hidden>
+            Falta activar la tabla de encuestas en la base de datos (ver el README del servidor). Podés armar
+            y guardar encuestas, pero todavía no publicarlas ni recibir respuestas.
+          </div>
+          <p class="config-mensaje" id="encMensaje" role="status"></p>
+          <div id="encPrincipal">
+            <div class="novedades-botones"><button class="btn-primario-chico" type="button" onclick="abrirEditorEncuesta()">+ Crear una encuesta</button></div>
+            <div id="encLista" class="enc-lista"></div>
+          </div>
+          <div id="encEditor" hidden></div>
+          <div id="encResultados" hidden></div>
 
           <h3 class="mt">Estadísticas e informe</h3>
           <p class="nota">Calculadas con todas las reservas guardadas (las de hace más de 6 meses ya no tienen nombre, pero se cuentan igual).</p>
@@ -1805,6 +1866,7 @@
     }
 
     async function logout() {
+      if (!salirDeLaEncuesta()) return;
       try {
         // Con el CSRF, como las demás acciones del panel (el servidor lo pide desde AUD-16)
         const res = await fetch(`${ADMIN_API}/api/logout`, {
@@ -1863,6 +1925,7 @@
       ['Página pública', [
         ['anuncio', 'Cinta de anuncios', 'Para poner un aviso corto arriba de la página de reservas.', ['Cinta de anuncios']],
         ['novedades', 'Ventana de novedades', 'Para contar novedades en una ventana al entrar a la página.', ['Ventana de novedades']],
+        ['encuestas', 'Encuestas', 'Para preguntar a la gente qué opina de la página y ver los resultados.', ['Encuestas']],
         ['textos', 'Textos de la página', 'Para cambiar los títulos, las ayudas y los mensajes de error que ve la gente.', ['Textos de la página']],
         ['legal', 'Términos y privacidad', 'Para corregir los textos legales o publicar una versión nueva.', ['Términos y privacidad']],
         ['pausa', 'Pausar las reservas', 'Para cerrar las reservas por un imprevisto, con un mensaje para la gente.', ['Pausar las reservas']]
@@ -1960,6 +2023,12 @@
       mostrarSubpestana(tab.querySelector(`.sub-seccion[data-sub="${ultima}"]`) ? ultima : 'estado');
     }
     function mostrarSubpestana(clave) {
+      // Si hay una encuesta a medio editar, se pregunta antes de cambiar de sección
+      if (clave !== 'encuestas' && !salirDeLaEncuesta()) {
+        const lista = document.querySelector('#tab-avanzado .avz-select');
+        if (lista) lista.value = 'encuestas';
+        return;
+      }
       document.querySelectorAll('#tab-avanzado .sub-seccion').forEach(s => { s.hidden = s.dataset.sub !== clave; });
       document.querySelectorAll('#tab-avanzado .avz-opcion').forEach(b => {
         b.classList.toggle('active', b.dataset.sub === clave);
@@ -1981,6 +2050,7 @@
     }
 
     function switchTab(tab) {
+      if (tab !== 'avanzado' && !salirDeLaEncuesta()) return;
       if (tab === 'avanzado') armarSubpestanasAvanzado();
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -3577,6 +3647,7 @@
       mostrarCanceladas();
       mostrarReportesSuper();
       cargarActividad();
+      cargarEncuestas();
       cargarConfiguracionAdmin();
       cargarPersonalizacion();
       cargarLegal();
@@ -4126,6 +4197,481 @@
       } catch (error) {
         mensajeNovedades('No se pudo conectar con el servidor.', 'error');
         avisarErrorConexion(error);
+      }
+    }
+
+    // ===== Encuestas (Avanzado > Página pública > Encuestas) =====
+    // Todo lo escrito (en el panel o por la gente) se muestra con textContent, nunca como HTML.
+    const ENC_LUGARES = [['reserva', 'Al terminar de reservar'], ['cancelar', 'Después de cancelar una reserva'], ['pagina', 'En una tarjeta en la página de reservas']];
+    const ENC_TIPOS = [['estrellas', 'Estrellas (de 1 a 5)'], ['opcion', 'Elegir una opción'], ['varias', 'Elegir varias opciones'], ['texto', 'Texto libre']];
+    const ENC_MAX = 12, ENC_MAX_PREGUNTAS = 8, ENC_MAX_OPCIONES = 10;
+    let encuestas = [];
+    let encDisponible = true;
+    let encBorrador = null;   // la encuesta que se está editando
+    let encOriginal = '';     // cómo estaba al abrirla, para saber si hay cambios sin guardar
+    let encGuardando = false;
+
+    function mensajeEncuestas(texto, tipo) {
+      mensajePersonalizacion('encMensaje', texto, tipo);
+      if (tipo === 'error') document.getElementById('encMensaje').scrollIntoView({ block: 'nearest' });
+    }
+
+    function encVista(cual) {
+      ['encPrincipal', 'encEditor', 'encResultados'].forEach(id => { document.getElementById(id).hidden = id !== cual; });
+    }
+
+    async function cargarEncuestas() {
+      if (rolAdmin !== 'superadmin') return;
+      try {
+        const res = await fetchConJWT(`${API_BASE}/superadmin/encuestas`);
+        if (!res.ok) throw new Error(await leerError(res));
+        const datos = await res.json();
+        encuestas = Array.isArray(datos.encuestas) ? datos.encuestas : [];
+        encDisponible = datos.disponible !== false;
+        document.getElementById('encAviso').hidden = encDisponible;
+        pintarListaEncuestas();
+      } catch (error) {
+        console.error('Error al cargar las encuestas:', error);
+        document.getElementById('encLista').replaceChildren(crear('p', { className: 'vacio', textContent: 'No se pudieron cargar las encuestas. Volvé a entrar a la pestaña Avanzado para reintentar.' }));
+      }
+    }
+
+    function encVencida(e) { return !!e.hasta && e.hasta < hoyEnAsuncionStr(); }
+
+    function pintarListaEncuestas() {
+      const lista = document.getElementById('encLista');
+      if (!encuestas.length) {
+        lista.replaceChildren(crear('p', { className: 'vacio', textContent: 'Todavía no hay encuestas. "+ Crear una encuesta" abre una de ejemplo, lista para corregir.' }));
+        return;
+      }
+      lista.replaceChildren(...encuestas.map(e => {
+        const vencida = encVencida(e);
+        const estado = vencida ? `Terminó el ${fechaDMYAdmin(e.hasta)}` : e.activa ? 'Publicada' : 'Sin publicar';
+        const total = e.total_respuestas || 0;
+        const accion = (texto, clase, al) => crear('button', { type: 'button', className: clase, textContent: texto, onclick: al });
+        const botones = [
+          accion('Editar', 'btn-small', () => abrirEditorEncuesta(e)),
+          accion('Ver resultados', 'btn-small', () => verResultados(e)),
+          e.activa && !vencida ? accion('Quitar de la página', 'btn-small', () => publicarEncuesta(e, false))
+            : accion('Publicar', 'btn-small', () => publicarEncuesta(e, true)),
+          accion('Eliminar', 'btn-small btn-cancel', () => eliminarEncuesta(e))
+        ];
+        if (!encDisponible && !e.activa) botones[2].disabled = true;
+        return crear('div', { className: 'enc-item' }, [
+          crear('strong', { textContent: e.titulo }),
+          crear('div', { className: 'enc-datos' }, [
+            crear('span', { className: 'enc-estado' + (e.activa && !vencida ? ' publicada' : ''), textContent: estado }),
+            crear('span', { textContent: plural(total, 'respuesta', 'respuestas') }),
+            ...(e.ultima_respuesta ? [crear('span', { textContent: `Última: ${fechaHoraAsuncion(e.ultima_respuesta)}` })] : [])
+          ]),
+          crear('div', { className: 'novedades-botones' }, botones)
+        ]);
+      }));
+    }
+
+    // Lo que se manda al servidor. Los id que ya existían se conservan: así las respuestas siguen ahí
+    function cuerpoEncuesta(e, activa) {
+      return {
+        titulo: (e.titulo || '').trim(),
+        intro: (e.intro || '').trim(),
+        gracias: (e.gracias || '').trim(),
+        hasta: e.hasta || null,
+        lugares: ENC_LUGARES.map(l => l[0]).filter(l => e.lugares.includes(l)),
+        preguntas: e.preguntas.map(p => ({
+          ...(p.id ? { id: p.id } : {}),
+          tipo: p.tipo,
+          texto: (p.texto || '').trim(),
+          opciones: p.tipo === 'opcion' || p.tipo === 'varias'
+            ? (p.opciones || []).map(o => ({ ...(o.id ? { id: o.id } : {}), texto: (o.texto || '').trim() }))
+            : []
+        })),
+        activa
+      };
+    }
+
+    async function enviarEncuesta(id, cuerpo) {
+      const res = await fetchConJWT(`${API_BASE}/superadmin/encuestas${id ? `/${encodeURIComponent(id)}` : ''}`, { method: id ? 'PUT' : 'POST', body: JSON.stringify(cuerpo) });
+      const datos = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(datos.error || datos.mensaje || `Error del servidor (${res.status})`);
+      return datos;
+    }
+
+    // Solo puede haber una publicada: se avisa cuál se va a quitar
+    function avisoReemplazo(id) {
+      const otra = encuestas.find(x => x.activa && x.id !== id && !encVencida(x));
+      return otra ? `Al publicar esta, se quita de la página "${otra.titulo}".` : '';
+    }
+
+    async function publicarEncuesta(e, activa) {
+      const pregunta = activa
+        ? [`¿Publicar "${e.titulo}"?`, avisoReemplazo(e.id)].filter(Boolean).join('\n\n')
+        : `¿Quitar "${e.titulo}" de la página? Las respuestas quedan guardadas.`;
+      if (!confirm(pregunta)) return;
+      mensajeEncuestas('Guardando…');
+      try {
+        await enviarEncuesta(e.id, cuerpoEncuesta(e, activa));
+        await cargarEncuestas();
+        mensajeEncuestas(activa ? '✓ Publicada. Ya aparece en la página.' : '✓ Listo: ya no aparece en la página.', 'ok');
+        cargarActividad();
+      } catch (error) {
+        mensajeEncuestas(error.message || 'No se pudo guardar.', 'error');
+      }
+    }
+
+    async function eliminarEncuesta(e) {
+      const total = e.total_respuestas || 0;
+      const escrito = prompt(`Se va a eliminar la encuesta "${e.titulo}" y se pierden ${plural(total, 'respuesta', 'respuestas')}. No se puede deshacer.\n\nPara confirmar, escribí ELIMINAR:`);
+      if (escrito === null) return;
+      if (escrito.trim() !== 'ELIMINAR') return mensajeEncuestas('No se eliminó: había que escribir ELIMINAR.', 'error');
+      mensajeEncuestas('Eliminando…');
+      try {
+        const res = await fetchConJWT(`${API_BASE}/superadmin/encuestas/${encodeURIComponent(e.id)}`, { method: 'DELETE', body: JSON.stringify({ confirmar: 'ELIMINAR' }) });
+        if (!res.ok) throw new Error(await leerError(res));
+        await cargarEncuestas();
+        mensajeEncuestas('✓ Encuesta eliminada.', 'ok');
+        cargarActividad();
+      } catch (error) {
+        mensajeEncuestas(error.message || 'No se pudo eliminar.', 'error');
+      }
+    }
+
+    function encuestaDeEjemplo() {
+      const opciones = ['Encontrar un turno libre', 'El calendario', 'El formulario', 'Los correos', 'Cómo se ve en el celular', 'Nada, está bien así'];
+      return {
+        titulo: '¿Qué te parece la página de reservas?', intro: 'Te lleva menos de un minuto y nos ayuda a mejorar.', gracias: '¡Gracias por tu opinión!',
+        hasta: null, activa: false, lugares: ['reserva', 'pagina'],
+        preguntas: [
+          { tipo: 'estrellas', texto: '¿Cómo calificás tu experiencia?', opciones: [] },
+          { tipo: 'varias', texto: '¿Qué te gustaría que mejoremos?', opciones: opciones.map(texto => ({ texto })) },
+          { tipo: 'texto', texto: '¿Algo más que nos quieras contar?', opciones: [] }
+        ]
+      };
+    }
+
+    function hayCambiosEncuesta() {
+      return !!encBorrador && JSON.stringify(cuerpoEncuesta(encBorrador, false)) !== encOriginal;
+    }
+
+    // Antes de salir del editor. Devuelve true si se puede seguir
+    function salirDeLaEncuesta() {
+      if (!encBorrador) return true;
+      if (hayCambiosEncuesta() && !confirm('Hay cambios sin guardar en la encuesta. ¿Descartarlos?')) return false;
+      cerrarEditorEncuesta();
+      return true;
+    }
+
+    function cerrarEditorEncuesta() {
+      encBorrador = null;
+      document.getElementById('encEditor').replaceChildren();
+      encVista('encPrincipal');
+    }
+
+    window.addEventListener('beforeunload', ev => {
+      if (hayCambiosEncuesta()) { ev.preventDefault(); ev.returnValue = ''; }
+    });
+
+    function abrirEditorEncuesta(encuesta) {
+      if (!encuesta && encuestas.length >= ENC_MAX) return mensajeEncuestas(`Se pueden tener hasta ${ENC_MAX} encuestas. Eliminá una vieja para crear otra.`, 'error');
+      encBorrador = JSON.parse(JSON.stringify(encuesta || encuestaDeEjemplo()));
+      encBorrador.preguntas.forEach(p => { p.opciones = p.opciones || []; });
+      encOriginal = JSON.stringify(cuerpoEncuesta(encBorrador, false));
+      mensajeEncuestas('');
+      pintarEditorEncuesta();
+      encVista('encEditor');
+      document.getElementById('encEditor').scrollIntoView({ block: 'start' });
+    }
+
+    function campoEncuesta(rotulo, control, ayuda) {
+      control.setAttribute('aria-label', rotulo);
+      return [crear('span', { className: 'etiqueta', textContent: rotulo }), control, ...(ayuda ? [crear('p', { className: 'ayuda', textContent: ayuda })] : [])];
+    }
+
+    // Un campo de texto que escribe en el borrador y refresca la vista previa
+    function entradaEncuesta(objeto, clave, maximo, props = {}) {
+      const area = props.area === true;
+      const control = crear(area ? 'textarea' : 'input', { maxLength: maximo, value: objeto[clave] || '' });
+      if (area) control.className = 'corto'; else control.type = 'text';
+      if (props.placeholder) control.placeholder = props.placeholder;
+      control.addEventListener('input', () => { objeto[clave] = control.value; previaEncuesta(); });
+      return control;
+    }
+
+    function pintarEditorEncuesta() {
+      const e = encBorrador;
+      const contenedor = document.getElementById('encEditor');
+      const hasta = crear('input', { type: 'date', value: e.hasta || '' });
+      hasta.addEventListener('input', () => { e.hasta = hasta.value || null; });
+      const lugares = ENC_LUGARES.map(([clave, nombre]) => {
+        const casilla = crear('input', { type: 'checkbox', checked: e.lugares.includes(clave) });
+        casilla.addEventListener('change', () => { e.lugares = e.lugares.filter(l => l !== clave).concat(casilla.checked ? [clave] : []); });
+        return crear('label', { className: 'check' }, [casilla, nombre]);
+      });
+      const total = e.total_respuestas || 0;
+      const formulario = crear('div', { className: 'espacio-card' }, [
+        ...(total ? [crear('div', { className: 'aviso-terminos', textContent: `Ya hay ${plural(total, 'respuesta', 'respuestas')}. Corregir un texto no afecta; si quitás una pregunta o una opción, o le cambiás el tipo, esas respuestas dejan de verse.` })] : []),
+        ...campoEncuesta('Título', entradaEncuesta(e, 'titulo', 80)),
+        ...campoEncuesta('Texto de introducción (opcional)', entradaEncuesta(e, 'intro', 300, { area: true })),
+        ...campoEncuesta('Mensaje de agradecimiento', entradaEncuesta(e, 'gracias', 200, { placeholder: '¡Gracias por tu opinión!' })),
+        crear('span', { className: 'etiqueta', textContent: '¿Dónde aparece?' }),
+        ...lugares,
+        ...campoEncuesta('Mostrar hasta (opcional)', hasta, 'Después de ese día deja de aparecer. Vacío: hasta que la quites.'),
+        crear('span', { className: 'etiqueta', textContent: 'Preguntas' }),
+        crear('p', { className: 'ayuda', textContent: 'La primera conviene que sea de un toque (estrellas u opciones): recién al contestarla aparecen las demás.' }),
+        crear('div', { className: 'enc-preguntas', id: 'encPreguntas' }),
+        crear('button', { type: 'button', className: 'btn-small', id: 'encAgregarPregunta', textContent: '+ Agregar pregunta', onclick: () => {
+          if (e.preguntas.length >= ENC_MAX_PREGUNTAS) return alert(`Se pueden tener hasta ${ENC_MAX_PREGUNTAS} preguntas.`);
+          e.preguntas.push({ tipo: 'estrellas', texto: '', opciones: [] });
+          pintarPreguntasEncuesta();
+          previaEncuesta();
+          document.querySelector('#encPreguntas .enc-pregunta:last-child input[type="text"]').focus();
+        } })
+      ]);
+      const previa = crear('div', { className: 'enc-previa' }, [
+        crear('p', { className: 'vista-titulo', textContent: 'Vista previa' }),
+        crear('div', { className: 'cq-caja', id: 'encVistaPrevia' }),
+        crear('p', { className: 'ayuda', textContent: 'Se puede probar: no envía nada. Acá se ven todas las preguntas juntas; en la página, al principio solo la primera.' })
+      ]);
+      const barra = crear('div', { className: 'barra-guardar enc-barra' }, [
+        crear('button', { type: 'button', className: 'btn-small btn-secundario-chico', textContent: 'Guardar', onclick: () => guardarEncuesta(false) }),
+        crear('button', { type: 'button', className: 'btn-primario-chico', textContent: 'Guardar y publicar', disabled: !encDisponible, onclick: () => guardarEncuesta(true) }),
+        crear('button', { type: 'button', className: 'btn-small', textContent: 'Volver a la lista', onclick: () => { if (salirDeLaEncuesta()) mensajeEncuestas(''); } }),
+        crear('p', { className: 'config-mensaje', id: 'encEditorMensaje', role: 'status' })
+      ]);
+      contenedor.replaceChildren(
+        crear('h4', { textContent: e.id ? 'Editar la encuesta' : 'Encuesta nueva' }),
+        crear('div', { className: 'enc-editor' }, [formulario, previa, barra]));
+      pintarPreguntasEncuesta();
+      previaEncuesta();
+    }
+
+    function pintarPreguntasEncuesta() {
+      const e = encBorrador;
+      const repintar = () => { pintarPreguntasEncuesta(); previaEncuesta(); };
+      document.getElementById('encPreguntas').replaceChildren(...e.preguntas.map((p, i) => {
+        const boton = (texto, etiqueta, accion, apagado) => crear('button', { type: 'button', className: 'btn-small', textContent: texto, 'aria-label': etiqueta, disabled: apagado, onclick: accion });
+        const mover = j => () => { e.preguntas.splice(j, 0, e.preguntas.splice(i, 1)[0]); repintar(); };
+        const tipo = crear('select', { className: 'campo-select', 'aria-label': `Tipo de la pregunta ${i + 1}` }, ENC_TIPOS.map(([v, t]) => new Option(t, v)));
+        tipo.value = p.tipo;
+        tipo.addEventListener('change', () => {
+          p.tipo = tipo.value;
+          if ((p.tipo === 'opcion' || p.tipo === 'varias') && p.opciones.length < 2) p.opciones = [{ texto: '' }, { texto: '' }];
+          repintar();
+        });
+        const texto = entradaEncuesta(p, 'texto', 200, { placeholder: 'Escribí la pregunta' });
+        texto.setAttribute('aria-label', `Texto de la pregunta ${i + 1}`);
+        const hijos = [
+          crear('div', { className: 'bloque-cab' }, [
+            crear('span', { textContent: `Pregunta ${i + 1}` }),
+            crear('div', {}, [
+              boton('↑', 'Subir pregunta', mover(i - 1), i === 0),
+              boton('↓', 'Bajar pregunta', mover(i + 1), i === e.preguntas.length - 1),
+              boton('Quitar', 'Quitar pregunta', () => {
+                if (e.preguntas.length <= 1) return alert('Tiene que quedar al menos una pregunta.');
+                e.preguntas.splice(i, 1);
+                repintar();
+              })
+            ])
+          ]),
+          tipo, texto
+        ];
+        if (p.tipo === 'opcion' || p.tipo === 'varias') {
+          const lista = crear('div', { className: 'config-turnos' }, p.opciones.map((o, j) => {
+            const entrada = entradaEncuesta(o, 'texto', 80, { placeholder: `Opción ${j + 1}` });
+            entrada.setAttribute('aria-label', `Opción ${j + 1} de la pregunta ${i + 1}`);
+            return crear('div', { className: 'config-turno config-motivo' }, [entrada,
+              crear('button', { type: 'button', className: 'btn-small btn-cancel', textContent: 'Quitar', onclick: () => {
+                if (p.opciones.length <= 2) return alert('Tiene que haber al menos 2 opciones.');
+                p.opciones.splice(j, 1);
+                repintar();
+              } })]);
+          }));
+          hijos.push(lista, crear('button', { type: 'button', className: 'btn-small', textContent: '+ Agregar opción', onclick: () => {
+            if (p.opciones.length >= ENC_MAX_OPCIONES) return alert(`Se pueden tener hasta ${ENC_MAX_OPCIONES} opciones.`);
+            p.opciones.push({ texto: '' });
+            repintar();
+            const nuevas = document.querySelectorAll('#encPreguntas .enc-pregunta')[i].querySelectorAll('.config-turno input');
+            nuevas[nuevas.length - 1].focus();
+          } }));
+        }
+        return crear('div', { className: 'enc-pregunta' }, hijos);
+      }));
+    }
+
+    // El mismo componente de la página, en modo vista previa (no envía nada)
+    function previaEncuesta() {
+      const caja = document.getElementById('encVistaPrevia');
+      if (!caja || !encBorrador || !window.CEQEncuesta) return;
+      const e = encBorrador;
+      CEQEncuesta.montar(caja, {
+        id: 'vista', titulo: e.titulo || '(sin título)', intro: e.intro, gracias: e.gracias, lugares: e.lugares,
+        preguntas: e.preguntas.map((p, i) => ({
+          id: `v${i}`, tipo: p.tipo, texto: p.texto || `(pregunta ${i + 1})`,
+          opciones: p.opciones.map((o, j) => ({ id: `v${i}-${j}`, texto: o.texto || `(opción ${j + 1})` }))
+        }))
+      }, { vistaPrevia: true, lugar: 'pagina', nivelTitulo: 'h4' });
+    }
+
+    // Lo que dejaría de verse en los resultados: preguntas u opciones quitadas, o tipos cambiados
+    function seOcultanRespuestas(cuerpo) {
+      const antes = JSON.parse(encOriginal).preguntas;
+      return antes.some(p => {
+        const ahora = cuerpo.preguntas.find(x => x.id === p.id);
+        if (!ahora || ahora.tipo !== p.tipo) return true;
+        return p.opciones.some(o => !ahora.opciones.some(x => x.id === o.id));
+      });
+    }
+
+    function errorDeEncuesta(c) {
+      if (!c.titulo) return 'Poné un título.';
+      if (!c.lugares.length) return 'Marcá al menos un lugar donde aparece.';
+      for (const [i, p] of c.preguntas.entries()) {
+        if (!p.texto) return `Falta el texto de la pregunta ${i + 1}.`;
+        if (p.tipo !== 'opcion' && p.tipo !== 'varias') continue;
+        if (p.opciones.some(o => !o.texto)) return `Hay una opción vacía en la pregunta ${i + 1}.`;
+        if (new Set(p.opciones.map(o => o.texto.toLowerCase())).size !== p.opciones.length) return `Hay opciones repetidas en la pregunta ${i + 1}.`;
+      }
+      if (c.activa && c.hasta && c.hasta < hoyEnAsuncionStr()) return 'La fecha "Mostrar hasta" ya pasó: cambiala o dejala vacía para publicar.';
+      return '';
+    }
+
+    async function guardarEncuesta(publicar) {
+      if (!encBorrador || encGuardando) return;
+      const id = encBorrador.id;
+      const cuerpo = cuerpoEncuesta(encBorrador, publicar || encBorrador.activa === true);
+      const avisar = (texto, tipo) => mensajePersonalizacion('encEditorMensaje', texto, tipo);
+      const error = errorDeEncuesta(cuerpo);
+      if (error) return avisar(error, 'error');
+      if (id && encBorrador.total_respuestas && seOcultanRespuestas(cuerpo) &&
+          !confirm('Quitaste preguntas u opciones, o cambiaste un tipo: las respuestas que ya tenían dejan de verse en los resultados. ¿Guardar igual?')) return;
+      if (publicar && avisoReemplazo(id) && !confirm(`${avisoReemplazo(id)} ¿Seguimos?`)) return;
+      encGuardando = true;
+      avisar('Guardando…');
+      try {
+        await enviarEncuesta(id, cuerpo);
+        cerrarEditorEncuesta();
+        await cargarEncuestas();
+        mensajeEncuestas(publicar ? '✓ Guardada y publicada. Ya aparece en la página.' : cuerpo.activa ? '✓ Guardada. Los cambios ya se ven en la página.' : '✓ Guardada. Todavía no está publicada.', 'ok');
+        document.getElementById('encMensaje').scrollIntoView({ block: 'center' });
+        cargarActividad();
+      } catch (fallo) {
+        if (encBorrador) avisar(fallo.message || 'No se pudo guardar.', 'error');
+      } finally {
+        encGuardando = false;
+      }
+    }
+
+    // --- Resultados ---
+    let encResultadosDe = null;
+    let encPedido = 0;
+
+    function filtroEncuesta() {
+      const params = new URLSearchParams();
+      const desde = document.getElementById('encDesde').value, hasta = document.getElementById('encHasta').value;
+      if (desde) params.set('desde', desde);
+      if (hasta) params.set('hasta', hasta);
+      const q = params.toString();
+      return q ? `?${q}` : '';
+    }
+
+    function verResultados(e) {
+      encResultadosDe = e;
+      mensajeEncuestas('');
+      const fecha = (id, rotulo) => crear('label', {}, [rotulo, crear('input', { type: 'date', id })]);
+      document.getElementById('encResultados').replaceChildren(
+        crear('button', { type: 'button', className: 'btn-small', textContent: 'Volver a la lista', onclick: () => { encResultadosDe = null; encVista('encPrincipal'); mensajeEncuestas(''); } }),
+        crear('h4', { className: 'mt-chico', textContent: `Resultados: ${e.titulo}` }),
+        crear('div', { className: 'enc-filtros' }, [
+          fecha('encDesde', 'Desde'), fecha('encHasta', 'Hasta'),
+          crear('button', { type: 'button', className: 'btn-primario-chico', textContent: 'Filtrar', onclick: cargarResultados }),
+          crear('button', { type: 'button', className: 'btn-small btn-secundario-chico', textContent: 'Ver todo', onclick: () => {
+            document.getElementById('encDesde').value = '';
+            document.getElementById('encHasta').value = '';
+            cargarResultados();
+          } }),
+          crear('button', { type: 'button', className: 'btn-small btn-secundario-chico', id: 'encCsv', textContent: 'Descargar para Excel (CSV)', onclick: descargarCsvEncuesta })
+        ]),
+        crear('div', { id: 'encCifras', 'aria-live': 'polite' }));
+      encVista('encResultados');
+      document.getElementById('encResultados').scrollIntoView({ block: 'start' });
+      cargarResultados();
+    }
+
+    async function cargarResultados() {
+      const e = encResultadosDe;
+      const caja = document.getElementById('encCifras');
+      const pedido = ++encPedido;
+      caja.replaceChildren(crear('p', { className: 'nota', textContent: 'Cargando…' }));
+      try {
+        const res = await fetchConJWT(`${API_BASE}/superadmin/encuestas/${encodeURIComponent(e.id)}/resultados${filtroEncuesta()}`);
+        if (!res.ok) throw new Error(await leerError(res));
+        const datos = await res.json();
+        if (pedido === encPedido) pintarResultados(caja, datos);
+      } catch (error) {
+        if (pedido === encPedido) caja.replaceChildren(crear('p', { className: 'vacio', textContent: error.message || 'No se pudieron cargar los resultados.' }));
+      }
+    }
+
+    function barraResultado(texto, cantidad, total) {
+      const porciento = total ? Math.round(cantidad * 100 / total) : 0;
+      const relleno = crear('i');
+      relleno.style.width = `${Math.min(porciento, 100)}%`;
+      return crear('div', { className: 'enc-fila' }, [
+        crear('span', { textContent: texto }), crear('span', { textContent: `${cantidad} - ${porciento} %` }),
+        crear('div', { className: 'enc-riel', 'aria-hidden': 'true' }, [relleno])
+      ]);
+    }
+
+    function pintarResultados(caja, datos) {
+      const total = datos.total || 0;
+      const filtrado = filtroEncuesta() !== '';
+      document.getElementById('encCsv').disabled = !total;
+      if (!total) {
+        caja.replaceChildren(crear('p', { className: 'vacio', textContent: filtrado ? 'No hay respuestas en esas fechas.' : 'Todavía no hay respuestas. Van a aparecer acá apenas alguien marque algo.' }));
+        return;
+      }
+      const lugares = datos.por_lugar || {};
+      const meses = (datos.por_mes || []).map(m => {
+        const [anio, mes] = String(m.mes).split('-');
+        return [`${mes}/${anio}`, m.cantidad];
+      });
+      const tarjeta = hijos => crear('div', { className: 'enc-resultado' }, hijos);
+      const preguntas = (datos.preguntas || []).map(p => {
+        const n = p.respondieron || 0;
+        const hijos = [crear('h4', { textContent: p.texto }), crear('p', { className: 'ayuda', textContent: `${plural(n, 'respuesta', 'respuestas')} a esta pregunta` })];
+        if (!n) hijos.push(crear('p', { className: 'nota', textContent: 'Sin datos.' }));
+        else if (p.tipo === 'estrellas') {
+          const dist = p.distribucion || [];
+          hijos.push(crear('div', {}, [crear('span', { className: 'enc-numero', textContent: p.promedio === null || p.promedio === undefined ? '-' : Number(p.promedio).toLocaleString('es-PY', { minimumFractionDigits: 1 }) }), ' de 5 en promedio']));
+          [5, 4, 3, 2, 1].forEach(v => hijos.push(barraResultado(plural(v, 'estrella', 'estrellas'), dist[v - 1] || 0, n)));
+        } else if (p.tipo === 'texto') {
+          hijos.push(crear('ul', { className: 'enc-comentarios' }, (p.comentarios || []).map(c => crear('li', {}, [crear('small', { textContent: fechaHoraAsuncion(c.fecha) }), c.texto]))));
+        } else {
+          if (p.tipo === 'varias') hijos.push(crear('p', { className: 'ayuda', textContent: 'Se podía elegir más de una: los porcentajes pueden sumar más de 100 %.' }));
+          (p.opciones || []).forEach(o => hijos.push(barraResultado(o.texto, o.cantidad || 0, n)));
+        }
+        return tarjeta(hijos);
+      });
+      caja.replaceChildren(
+        tarjeta([crear('div', {}, [crear('span', { className: 'enc-numero', textContent: String(total) }), total === 1 ? ' respuesta' : ' respuestas'])]),
+        ...preguntas,
+        tarjeta([crear('div', { className: 'stats-grupo' }, [
+          tablaStats('De dónde llegaron', ['Lugar', 'Respuestas'], ENC_LUGARES.map(([clave, nombre]) => [nombre, lugares[clave] || 0]), false),
+          tablaStats('Por mes', ['Mes', 'Respuestas'], meses, true)
+        ])]));
+    }
+
+    async function descargarCsvEncuesta() {
+      try {
+        const res = await fetchConJWT(`${API_BASE}/superadmin/encuestas/${encodeURIComponent(encResultadosDe.id)}/csv${filtroEncuesta()}`);
+        if (!res.ok) throw new Error(await leerError(res));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(await res.blob());
+        a.download = `encuesta-reservas-ceq-${hoyEnAsuncionStr()}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        mensajeEncuestas('✓ Descargado. Se abre con Excel o Google Sheets.', 'ok');
+      } catch (error) {
+        mensajeEncuestas(error.message || 'No se pudo descargar.', 'error');
       }
     }
 

@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="estilos.css?v=3">
   <noscript><style>.barra{position:static}.menu-boton{display:none!important}#menu{display:block!important}</style></noscript>
   <script src="menu.js?v=3" defer></script>
+  <link rel="stylesheet" href="encuesta.css?v=1">
+  <script src="encuesta.js?v=1"></script>
 
   <style>
     /* Propio de la página de reservas. Lo compartido con las otras páginas está en estilos.css */
@@ -226,6 +228,11 @@
       .t-hora { font-size: 19px; }
     }
     @media (max-width: 360px) { .resumen { grid-template-columns: minmax(0, 1fr); } }
+
+    /* ---------- Encuesta ---------- */
+    .encuesta-pagina { width: calc(100% - 2 * var(--margen)); max-width: 620px; margin: 0 auto clamp(32px, 3.4vw, 48px); border-radius: var(--radio); padding: clamp(20px, 2.6vw, 28px); }
+    .contenido:has(+ .encuesta-pagina:not([hidden])) { padding-bottom: 24px; }
+    @media (max-width: 420px) { .encuesta-pagina { width: calc(100% - 20px); padding: 20px 16px; } }
   </style>
 </head>
 <body>
@@ -386,6 +393,9 @@
     </section>
   </main>
 
+  <!-- Encuesta (admin supremo > Avanzado > Encuestas). Sin encuesta activa, queda oculta -->
+  <aside id="encuestaPagina" class="encuesta-pagina cq-caja" aria-label="Encuesta" hidden></aside>
+
   <script>
     const API_BASE = 'https://api.ceq-una.com/api';
     // Frente por defecto; si está deshabilitado y el Altillo no, aplicarEspacios() cambia al Altillo
@@ -398,6 +408,9 @@
     };
     let mostrarAvisoEspacio = {}; // false: el espacio está deshabilitado sin ventana al entrar
     let ventanaNovedades = null;   // viene de /api/configuracion (ver mostrarNovedades)
+    let encuestaPublica = null;    // viene de /api/configuracion (ver mostrarEncuestaPagina)
+    let encuestaPagina = null;     // la encuesta armada en la tarjeta de la página
+    let encuestaConfirmacion = null; // y la de la ventana de reserva confirmada
     let diaSeleccionado = null;
     let horasSeleccionadas = [];
     let reservasActuales = [];
@@ -661,6 +674,7 @@
         if (Number.isInteger(datos.max_acompanantes) && datos.max_acompanantes >= 0 && !(datos.reglas && datos.reglas[1] && Number.isInteger(datos.reglas[1].acompanantes_max))) REGLAS[1].acompanantes_max = datos.max_acompanantes;
         const v = datos.ventana_novedades;
         ventanaNovedades = v && typeof v.titulo === 'string' && typeof v.version === 'string' ? v : null;
+        encuestaPublica = datos.encuesta || null;
         const p = datos.pausa_reservas;
         pausaReservas = p && p.activa === true && typeof p.mensaje === 'string' ? p.mensaje : '';
         // Reglas de cada espacio: solo se toma lo que tiene la forma esperada
@@ -699,6 +713,44 @@
       actualizarAyudaReserva();
       llenarMotivosFrente();
       actualizarBotonAcompanantes();
+      mostrarEncuestaPagina();
+    }
+
+    // Tarjeta de la encuesta al final de la página. La configuración se vuelve a pedir cada tanto:
+    // si ya está armada no se toca, para no borrar lo que la persona está marcando o escribiendo.
+    function mostrarEncuestaPagina() {
+      if (!window.CEQEncuesta) return;
+      const caja = document.getElementById('encuestaPagina');
+      const e = encuestaPublica;
+      if (encuestaPagina) {
+        if ((e && e.id === encuestaPagina.id && e.lugares.includes('pagina')) || encuestaPagina.hayRespuestas()) return;
+        quitarEncuestaPagina();
+      }
+      if (!CEQEncuesta.puedeMostrar(e, 'pagina')) return;
+      encuestaPagina = CEQEncuesta.montar(caja, e, { api: API_BASE, lugar: 'pagina', alCerrar: quitarEncuestaPagina });
+      const ventana = document.getElementById('modalConfirmacion');
+      caja.hidden = !!(encuestaConfirmacion && ventana && ventana.style.display === 'flex');
+    }
+
+    function quitarEncuestaPagina() {
+      if (encuestaPagina) encuestaPagina.destruir();
+      encuestaPagina = null;
+      document.getElementById('encuestaPagina').hidden = true;
+    }
+
+    // Dentro de la ventana de reserva confirmada, debajo de los botones: la confirmación es lo principal
+    function mostrarEncuestaConfirmacion() {
+      const caja = document.getElementById('encuestaConfirmacion');
+      if (encuestaConfirmacion) encuestaConfirmacion.destruir();
+      encuestaConfirmacion = null;
+      caja.hidden = true;
+      // Si la está contestando en la tarjeta de la página, no se le ofrece otra vez
+      if (!window.CEQEncuesta || (encuestaPagina && encuestaPagina.hayRespuestas()) || !CEQEncuesta.puedeMostrar(encuestaPublica, 'reserva')) return;
+      encuestaConfirmacion = CEQEncuesta.montar(caja, encuestaPublica, {
+        api: API_BASE, lugar: 'reserva', nivelTitulo: 'h4', alResponder: quitarEncuestaPagina
+      });
+      caja.hidden = false;
+      document.getElementById('encuestaPagina').hidden = true;
     }
 
     // Pone en `el` un texto del panel con **negritas** y comodines como {correo} (que van en
@@ -2163,7 +2215,9 @@
       extra.textContent = TEXTOS.confirmacion_extra;
       extra.hidden = !TEXTOS.confirmacion_extra;
       document.getElementById('confCalendario').href = enlaceGoogleCalendar(espacioId, fecha, horaInicio, horaFin);
+      mostrarEncuestaConfirmacion();
       document.getElementById('modalConfirmacion').style.display = 'flex';
+      document.querySelector('#modalConfirmacion .modal-caja').scrollTop = 0;
     }
 
     // Regla de cancelación, la misma que aplica el servidor: gratis con el código hasta N días antes
@@ -2204,6 +2258,8 @@
 
     function cerrarConfirmacionReserva() {
       document.getElementById('modalConfirmacion').style.display = 'none';
+      if (encuestaConfirmacion) encuestaConfirmacion.vaciar();
+      if (encuestaPagina) document.getElementById('encuestaPagina').hidden = false;
     }
 
     let timeoutStatus = null;
@@ -2304,6 +2360,7 @@
       <p id="confExtra" class="conf-extra" style="font-size:14px;" hidden></p>
       <a id="confCalendario" class="btn-secundario btn-calendario" href="#" target="_blank" rel="noopener">Agregar a Google Calendar</a>
       <button class="btn-primary" onclick="cerrarConfirmacionReserva()">Entendido</button>
+      <div id="encuestaConfirmacion" class="cq-caja" hidden></div>
     </div>
   </div>
 

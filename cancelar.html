@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="estilos.css?v=3">
   <noscript><style>.barra{position:static}.menu-boton{display:none!important}#menu{display:block!important}</style></noscript>
   <script src="menu.js?v=3" defer></script>
+  <link rel="stylesheet" href="encuesta.css?v=1">
+  <script src="encuesta.js?v=1"></script>
 
   <style>
     /* Propio de esta página. Lo compartido está en estilos.css */
@@ -95,6 +97,9 @@
         <button class="btn-primary" id="btnCancelar" onclick="cancelarReserva()">Buscar mi reserva</button>
       </div>
 
+      <!-- Encuesta (si hay una publicada para "después de cancelar") -->
+      <div id="encuestaCancelar" class="cq-caja cq-blanca" hidden></div>
+
       <p class="ayuda perdido">¿Perdiste el código y no encontrás el email? Revisá la carpeta de spam o escribinos por <a class="whatsapp-frente" href="https://wa.me/595972753471" target="_blank" rel="noopener">WhatsApp</a> y te ayudamos a cancelar.</p>
 
       <p class="volver"><a href="https://ceq-una.com/reservas/">← Volver a reservas</a></p>
@@ -145,11 +150,24 @@
         : `escribinos por ${enlaceWhatsapp(whatsappFrente)}`;
     }
 
+    let encuestaPublica = null;
+    // Después de cancelar bien. Devuelve true si mostró la encuesta
+    async function mostrarEncuesta() {
+      // Si la configuración todavía no llegó, se espera un poco (sin demorar la redirección de siempre)
+      await Promise.race([configuracionLista, new Promise(listo => setTimeout(listo, 2500))]);
+      if (!window.CEQEncuesta || !CEQEncuesta.puedeMostrar(encuestaPublica, 'cancelar')) return false;
+      const caja = document.getElementById('encuestaCancelar');
+      CEQEncuesta.montar(caja, encuestaPublica, { api: API_BASE, lugar: 'cancelar' });
+      caja.hidden = false;
+      return true;
+    }
+
     async function cargarWhatsapp() {
       try {
         const res = await fetch(`${API_BASE}/configuracion`);
         if (!res.ok) return;
         const datos = await res.json();
+        encuestaPublica = datos.encuesta || null;
         const numero = datos.contacto_frente && datos.contacto_frente.whatsapp;
         if (/^\d{8,15}$/.test(numero || '')) {
           whatsappFrente = numero;
@@ -286,8 +304,13 @@
           document.getElementById('ayudaEnlace').textContent = data.mensaje === 'La reserva ya se encontraba cancelada'
             ? 'Esta reserva ya estaba cancelada.'
             : 'Listo, tu reserva quedó cancelada. ¡Gracias por avisar! Te llega la confirmación por correo.';
-          mostrarMensaje('✓ Reserva cancelada. Te llevamos al calendario en unos segundos…', 'success', true);
-          setTimeout(() => { window.location.href = 'https://ceq-una.com/reservas/'; }, 4000);
+          // Con encuesta no se redirige sola: la persona vuelve con "Volver a reservas"
+          if (await mostrarEncuesta()) {
+            mostrarMensaje('✓ Reserva cancelada.', 'success', true);
+          } else {
+            mostrarMensaje('✓ Reserva cancelada. Te llevamos al calendario en unos segundos…', 'success', true);
+            setTimeout(() => { window.location.href = 'https://ceq-una.com/reservas/'; }, 4000);
+          }
         } else if (res.status === 429) {
           mostrarMensaje('Hiciste demasiados intentos seguidos. Esperá unos minutos y volvé a probar.', 'error', true);
         } else if (data.error && data.error.includes('PERIODO DE CANCELACION')) {
@@ -370,7 +393,7 @@
       if (e.key === 'Enter') cancelarReserva();
     });
 
-    cargarWhatsapp();
+    const configuracionLista = cargarWhatsapp();
     cargarReservaDelEnlace();
   </script>
 </body>

@@ -1,0 +1,50 @@
+/* Encuesta (index.html, cancelar.html y la vista previa de admin.html). Solo usa variables que
+   existen en las tres. */
+.cq-caja { background: var(--tarjeta); border-radius: 18px; padding: 18px; min-width: 0; text-align: left; }
+.cq-caja.cq-blanca { background: var(--blanco); }
+.cq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-family: var(--f); color: var(--texto); overflow-wrap: anywhere; }
+.cq [hidden] { display: none !important; }
+.cq .cq-cabecera { display: grid; gap: 4px; }
+.cq .cq-titulo { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--marino); }
+.cq .cq-intro { font-size: 14px; line-height: 1.5; color: var(--suave); white-space: pre-line; }
+.cq .cq-preguntas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.cq .cq-pregunta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cq .cq-texto-pregunta { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--marino); }
+.cq .cq-ayuda { font-size: 13px; color: var(--suave); margin-top: -6px; }
+
+.cq .cq-estrellas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 320px; }
+.cq .cq-estrella { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 52px; padding: 0; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio-chico); color: var(--azul); cursor: pointer; }
+.cq .cq-estrella svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.cq .cq-estrella.llena { border-color: var(--azul); }
+.cq .cq-estrella.llena svg { fill: currentColor; }
+.cq .cq-extremos { display: flex; justify-content: space-between; max-width: 320px; font-size: 12px; color: var(--suave); }
+
+.cq .cq-opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.cq .cq-pastilla { min-height: 44px; max-width: 100%; padding: 9px 16px; border: 1px solid var(--linea); border-radius: 999px; background: var(--blanco); color: var(--marino); font: 600 14px/1.35 var(--f); text-align: left; cursor: pointer; }
+.cq .cq-pastilla[aria-checked="true"] { background: var(--marino); border-color: var(--marino); color: var(--blanco); }
+
+.cq .cq-area { width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio-chico); background: var(--blanco); color: var(--texto); font: 400 16px/1.45 var(--f); resize: vertical; }
+.cq .cq-debajo { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+.cq .cq-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: var(--suave); }
+.cq .cq-estado:empty { display: none; }
+.cq .cq-estado.cq-error { background: var(--lleno-bg); color: var(--lleno); border-radius: var(--radio-chico); padding: 10px 12px; }
+.cq .cq-gracias { font-size: 16px; font-weight: 700; color: var(--marino); white-space: pre-line; }
+.cq .cq-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.cq .cq-pie:not(:has(> :not([hidden]))) { display: none; }
+.cq .cq-enviar, .cq .cq-reintentar { min-height: 44px; padding: 9px 26px; border: 2px solid var(--marino); border-radius: var(--radio-chico); background: var(--blanco); color: var(--marino); font: 700 15px/1.25 var(--f); cursor: pointer; }
+.cq .cq-reintentar { padding-inline: 16px; }
+.cq .cq-enviar:disabled { opacity: .6; cursor: default; }
+.cq .cq-cerrar { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--suave); font: 600 14px var(--f); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cq .cq-nota { font-size: 12px; color: var(--suave); }
+.cq button:focus-visible, .cq textarea:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.cq .cq-gracias:focus { outline: none; }
+
+@media (hover: hover) {
+  .cq .cq-estrella:hover, .cq .cq-pastilla:hover { border-color: var(--azul); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cq .cq-estrella, .cq .cq-pastilla { transition: background-color .15s, border-color .15s, color .15s; }
+  .cq .cq-aparece { animation: cq-aparece .25s ease-out; }
+}
+@keyframes cq-aparece { from { opacity: 0; transform: translateY(-6px); } }
