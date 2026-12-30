@@ -2,7 +2,8 @@
    Sigue el diseño de la web del CEQ (ceq-una.com, repo ceq-web, diseno/estilos.css).
    Los colores se cambian acá, en :root. pantalla.html y admin.html no usan este archivo:
    tienen una copia de estas variables. Al editar este archivo, subir el número de ?v= en las páginas. */
-@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fuentes/InterVariable.woff2) format("woff2"); }
+/* La letra es el mismo archivo que usa la web (ya queda guardado al venir de ahí). La copia de fuentes/ es el respaldo para otras direcciones */
+@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(https://ceq-una.com/fuentes/InterVariable.woff2) format("woff2"), url(fuentes/InterVariable.woff2) format("woff2"); }
 
 :root {
   --marino: #173874;
@@ -79,7 +80,7 @@ h1, h2, h3, h4 { color: var(--marino); line-height: 1.2; overflow-wrap: break-wo
   .submenu .menu-enlace[aria-current]{background:var(--tarjeta)}.submenu .menu-enlace::after{display:none}
 }
 @media (max-width:899px){
-  .barra-in{padding:8px 16px;flex-wrap:wrap}
+  .barra-in{padding:8px 16px;flex-wrap:wrap;row-gap:0}
   .marca{gap:8px}
   .marca img{width:34px;height:34px}
   .marca b{font-size:18px}
