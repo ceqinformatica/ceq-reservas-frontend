@@ -12,9 +12,14 @@ La dirección vieja, `reservas.ceq-una.com`, redirige a la nueva conservando lo 
 | `cancelar.html` | Cancelar una reserva con el código o con el enlace "Cancelar mi reserva" de los correos. |
 | `admin.html` | Panel de administración (reservas, bloqueos, meses, prioridad, exportar a Excel y reportes). Con la contraseña del admin supremo aparece además la pestaña **Avanzado** (espacios, eliminar registros, actividad y seguridad). |
 | `terminos.html`, `privacidad.html` | Términos y condiciones y Política de privacidad (enlazadas al pie de la página y debajo del botón de reservar). Si cambian las reglas (turnos, límites, plazos), actualizar también estos textos. |
+| `estilos.css` | Diseño compartido de las páginas públicas (igual al de la web del CEQ): tipografía, colores, barra, botones, campos y pie. |
+| `menu.js` | Botón "Menú" de la barra en el celular. |
+| `fuentes/` | La tipografía Inter (con su licencia), servida desde acá. |
 | `vercel.json` | Cabeceras de seguridad que agrega Vercel (entre otras, impide que el panel de administración se pueda mostrar dentro de otra página) y la redirección de la dirección vieja. |
 | `pruebas/revisar-paginas.js` | Revisión automática que GitHub corre sola con cada cambio (archivo `.github/workflows/revisar.yml`): que el JavaScript de las páginas no tenga errores, que no haya enlaces rotos entre páginas y que `vercel.json` sea válido. ✅ = todo bien; ❌ = mirar la pestaña **Actions**. |
 | `logo-ceq.png`, `favicon.ico`, `favicon-192.png`, `apple-touch-icon.png` | Logo e íconos del sitio. |
+
+Los colores se cambian en `:root`, al principio de `estilos.css` (`pantalla.html` y `admin.html` tienen su propia copia de esas variables). Al editar `estilos.css` o `menu.js` hay que subir el número de `?v=` con que los enlazan las páginas.
 
 Las páginas no guardan datos: todo lo piden al servidor en `https://api.ceq-una.com/api` (repo [`ceq-reservas`](https://github.com/ceqinformatica/ceq-reservas)).
 

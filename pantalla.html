@@ -6,10 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Reservas de hoy · Centro de Estudiantes de Química</title>
 <link rel="icon" href="favicon.ico">
-<!-- La misma tipografía que la página de reservas -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="fuentes/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <!--
   MODO PANTALLA: las reservas de hoy, para dejar en un monitor o una tele del CEQ.
   - Muestra lo mismo que el calendario público (nombre y motivo), nada más: no pide contraseña.
@@ -17,21 +14,22 @@
   - pantalla.html?espacio=3 muestra un solo espacio (el número es el del espacio: 3 Frente, 1 Altillo).
   - pantalla.html?fecha=2026-11-20 muestra otro día (para probar).
   Todo se escribe con textContent: un nombre o un motivo nunca se toma como HTML.
-  Colores y tipografía: los mismos que la página de reservas (index.html). Las variables de :root
-  son una copia de las de index.html: si allá cambia un color, copiarlo acá.
+  Colores y tipografía: los mismos que la página de reservas (estilos.css). Las variables de :root
+  son una copia de las de estilos.css: si allá cambia un color, copiarlo acá.
 -->
 <style>
-  /* Copia de las variables de index.html, para que las dos páginas se vean iguales */
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fuentes/InterVariable.woff2) format("woff2"); }
+  /* Copia de las variables de estilos.css, para que las dos páginas se vean iguales */
   :root {
     --marino: #173874;
-    --azul: #3873CE;
+    --azul: #3873ce;
     --azul-hover: #2D62B5;
-    --cielo: #D6E6FA;
-    --tarjeta: #EFF7FE;
+    --cielo: #cbe2fa;
+    --tarjeta: #eaf4fe;
     --blanco: #FFFFFF;
-    --texto: #1E1E1E;
-    --suave: #5A6B85;
-    --linea: #C9DBF3;
+    --texto: #2c3f60;
+    --suave: #4c6590;
+    --linea: #c3d8f3;
     --libre: #3873CE;
     --parcial-bg: #FFF3D6;
     --parcial: #A86A00;
@@ -39,14 +37,15 @@
     --lleno: #B2392F;
     --ok-bg: #E3F4EA;
     --ok: #1D7A47;
-    --radio: 18px;
-    --radio-chico: 8px;
+    --radio: 24px;
+    --radio-chico: 12px;
+    --sombra: 0 12px 28px rgba(23,56,116,.13);
     --f: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   /* Fondo celeste y letras oscuras, como la página de reservas */
-  body { font-family: var(--f); background: var(--cielo); color: var(--texto); padding: clamp(12px, 2vw, 28px); }
+  body { -webkit-font-smoothing: antialiased; font-family: var(--f); background: var(--cielo); color: var(--texto); padding: clamp(12px, 2vw, 28px); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: clamp(12px, 2vw, 24px); }
   .marca { display: flex; align-items: center; gap: 14px; }
   .marca img { width: clamp(40px, 5vw, 64px); height: auto; }

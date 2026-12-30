@@ -15,316 +15,217 @@
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="preload" href="fuentes/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilos.css?v=1">
+  <noscript><style>.topbar{position:static}.menu-boton{display:none!important}#menu{display:block!important}</style></noscript>
+  <script src="menu.js?v=1" defer></script>
 
   <style>
-    /* Identidad tomada de la web oficial del CEQ (cequna2.wordpress.com):
-       azul marino para títulos y menú, azul de acción para botones e íconos,
-       fondo celeste con tarjetas celeste pálido, títulos de sección con barra
-       a la izquierda y fechas con número grande en azul. Tipografía: Inter. */
-    :root {
-      --marino: #173874;
-      --azul: #3873CE;
-      --azul-hover: #2D62B5;
-      --cielo: #D6E6FA;
-      --tarjeta: #EFF7FE;
-      --blanco: #FFFFFF;
-      --texto: #1E1E1E;
-      --suave: #5A6B85;
-      --linea: #C9DBF3;
-      --libre: #3873CE;
-      --parcial-bg: #FFF3D6;
-      --parcial: #A86A00;
-      --lleno-bg: #FBE3E1;
-      --lleno: #B2392F;
-      --ok-bg: #E3F4EA;
-      --ok: #1D7A47;
-      --radio: 18px;
-      --radio-chico: 8px;
-      --f: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { font-family: var(--f); background: var(--cielo); color: var(--texto); font-size: 15px; line-height: 1.5; min-height: 100vh; }
-    a { color: inherit; }
-    button { font-family: inherit; }
-    :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
-
-    /* ---------- Barra superior (igual que la web del CEQ) ---------- */
-    .topbar { background: var(--blanco); border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 50; }
-    .topbar-in { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--marino); }
-    .marca img { width: 40px; height: 40px; display: block; }
-    .marca b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
-    .menu { display: flex; align-items: center; gap: 22px; list-style: none; }
-    .menu a, .menu button { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--marino); text-decoration: none; background: none; border: 0; cursor: pointer; padding: 6px 0; }
-    .menu a:hover, .menu button:hover { color: var(--azul); }
-    .menu .activo { color: var(--azul); box-shadow: inset 0 -2px 0 var(--azul); }
-    .menu .admin { border: 1px solid var(--marino); border-radius: 5px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; }
-    .menu .admin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-    /* ---------- Título de la página ---------- */
-    .portada { background: var(--cielo); }
-    .portada-in { max-width: 1200px; margin: 0 auto; padding: 32px 20px 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
-    .portada h1 { font-size: clamp(22px, 4vw, 36px); line-height: 1.1; font-weight: 600; text-transform: uppercase; color: var(--marino); letter-spacing: -.01em; overflow-wrap: anywhere; }
+    /* Propio de la página de reservas. Lo compartido con las otras páginas está en estilos.css */
+    /* ---------- Título ---------- */
+    .portada-in { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
     .portada .pastilla { margin-left: auto; }
-    .portada-intro { flex-basis: 100%; order: 3; font-size: 15px; color: var(--marino); white-space: pre-line; max-width: 820px; }
+    .portada-intro { flex-basis: 100%; order: 3; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; color: var(--marino); white-space: pre-line; max-width: 980px; }
+    .pastilla { display: inline-flex; align-items: center; gap: 6px; background: var(--blanco); color: var(--marino); border-radius: var(--radio-chico); padding: 7px 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
     /* Cinta de anuncios (admin supremo > Avanzado > Textos de la página) */
-    .cinta-anuncio { background: #EAF2FD; color: #173874; border-bottom: 1px solid #C9DBF3; font-size: 14px; font-weight: 600; text-align: center; padding: 10px 16px; }
-    .cinta-anuncio.importante { background: #FDF1F0; color: #8A2A22; border-bottom-color: #F0C8C3; }
+    .cinta-anuncio { max-width: 1200px; margin-top: 12px; background: var(--blanco); color: var(--marino); border-radius: var(--radio-chico); font-size: 15px; font-weight: 600; text-align: center; padding: 10px 16px; }
+    .cinta-anuncio.importante { background: #FDF1F0; color: #8A2A22; }
     /* Normas de uso del espacio (hay que tildar que se leyeron) */
-    .normas { background: var(--blanco); border: 1px solid var(--linea); border-left: 4px solid var(--azul); border-radius: var(--radio-chico); padding: 12px 14px; margin: 0 0 14px; font-size: 14px; }
+    .normas { background: var(--blanco); border-radius: 14px; padding: 14px 18px; font-size: 15px; line-height: 1.5; }
     .normas-titulo { font-weight: 700; color: var(--marino); margin-bottom: 6px; }
     .normas-texto { color: var(--suave); white-space: pre-line; margin-bottom: 10px; }
-    .normas label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; color: var(--marino); cursor: pointer; }
-    .normas input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+    .normas label { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 700; color: var(--marino); cursor: pointer; }
+    .normas input { width: 20px; height: 20px; flex: none; accent-color: var(--marino); }
     .conf-extra { white-space: pre-line; }
-    .pastilla { display: inline-flex; align-items: center; gap: 6px; background: var(--blanco); color: var(--marino); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 
     /* ---------- Contenido ---------- */
-    .contenido { max-width: 1200px; margin: 0 auto; padding: 0 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; position: relative; }
-    .panel { background: var(--tarjeta); border-radius: var(--radio); padding: 24px; min-width: 0; }
-    .titulo-seccion { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--marino); line-height: 1.2; }
-    .titulo-seccion::before { content: ""; width: 4px; height: 1.1em; background: var(--marino); border-radius: 2px; flex: none; }
-    .sub { color: var(--suave); font-size: 14px; margin-top: 4px; }
+    .contenido { max-width: 1200px; padding-bottom: clamp(32px, 3.4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; position: relative; }
 
     /* Selector de espacio */
     .space-buttons { display: flex; gap: 8px; margin: 18px 0 16px; flex-wrap: wrap; }
-    .space-btn { border: 1px solid var(--marino); background: transparent; color: var(--marino); border-radius: 5px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .space-btn { min-height: 44px; border: 1px solid var(--marino); background: var(--blanco); color: var(--marino); border-radius: var(--radio-chico); padding: 8px 18px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .space-btn.active { background: var(--marino); color: var(--blanco); }
     /* Espacios que se reservan solo a través de un moderador: se ve el calendario y el cartel, no el formulario */
     .form-panel.solo-moderador > *:not(h2):not(#statusMessage):not(.resumen):not(.grupo-turnos):not(#cartelModerador) { display: none !important; }
-    #cartelModerador { background: #EEF4FC; border-left: 4px solid var(--marino); border-radius: 6px; padding: 12px 14px; margin: 0 0 14px; font-size: 14px; line-height: 1.5; white-space: pre-line; }
-    .space-btn.no-disponible { border-color: #C3CCDA; color: #8C98AC; background: #E6EBF2; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px; }
-    .space-btn.no-disponible span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: #D3DBE6; color: #6C788C; border-radius: 999px; padding: 2px 8px; }
+    #cartelModerador { background: var(--nota); border-radius: 14px; padding: 14px 18px; font-size: 15px; line-height: 1.5; white-space: pre-line; }
+    .space-btn.no-disponible { border-color: #C3CCDA; color: #5f6d85; background: #E6EBF2; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px; }
+    .space-btn.no-disponible span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: #D3DBE6; color: #4f5c73; border-radius: 6px; padding: 2px 8px; }
 
     /* Navegación de meses */
     .calendar-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .calendar-month { flex: 1; font-size: 26px; font-weight: 500; color: var(--azul); letter-spacing: -.01em; order: -1; }
+    .calendar-month { flex: 1; font-size: clamp(21px, 1.8vw, 28px); font-weight: 800; letter-spacing: -.01em; line-height: 1.2; color: var(--marino); order: -1; }
     .calendar-month::first-letter { text-transform: uppercase; }
-    .calendar-nav button { white-space: nowrap; border: 1px solid var(--linea); background: var(--blanco); color: var(--marino); border-radius: var(--radio-chico); padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .calendar-nav button:hover { border-color: var(--azul); color: var(--azul); }
+    .calendar-nav button { min-height: 44px; white-space: nowrap; border: 1px solid var(--linea); background: var(--blanco); color: var(--marino); border-radius: var(--radio-chico); padding: 8px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .calendar-nav button:hover { border-color: var(--azul); }
 
-    .aviso { padding: 12px 14px; border-radius: var(--radio-chico); font-size: 14px; margin-bottom: 12px; background: var(--blanco); color: var(--marino); border-left: 4px solid var(--azul); }
-    #avisoMesDeshabilitado { border-left-color: var(--parcial); }
-    .aviso-apertura { border-left-color: var(--marino); font-weight: 600; }
+    .aviso { padding: 14px 18px; border-radius: 14px; font-size: 15px; line-height: 1.5; margin-bottom: 12px; background: var(--nota); color: var(--marino); }
+    #avisoMesDeshabilitado { background: #FFF5DE; }
+    .aviso-apertura { font-weight: 700; }
     .aviso-quedan { font-weight: 600; }
-    .aviso-quedan.pocos { border-left-color: #C77700; background: #FFF8EC; }
-    .aviso-pausa { border-left-color: #B2392F; background: #FDF1F0; font-weight: 600; white-space: pre-line; }
-    .lista-espera { margin: 0 0 14px; background: var(--blanco); border: 1px solid var(--linea); border-left: 4px solid var(--azul); border-radius: var(--radio-chico); padding: 14px; display: grid; gap: 10px; }
-    .lista-espera h3 { font-size: 16px; color: var(--marino); }
-    .lista-espera p { font-size: 14px; color: var(--suave); }
+    .aviso-quedan.pocos { background: #FFF8EC; }
+    .aviso-pausa { background: #FDF1F0; font-weight: 600; white-space: pre-line; }
+    .lista-espera { margin: 0 0 14px; background: var(--blanco); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .lista-espera h3 { font-size: 18px; font-weight: 700; }
+    .lista-espera p { font-size: 15px; color: var(--suave); }
     .lista-espera .le-turnos { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-    .lista-espera label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--marino); font-weight: 600; cursor: pointer; }
-    .lista-espera input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--azul); }
+    .lista-espera label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; color: var(--marino); font-weight: 600; cursor: pointer; }
+    .lista-espera input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--marino); }
     .lista-espera .le-fila { display: flex; gap: 8px; flex-wrap: wrap; }
-    .lista-espera input[type="email"], .lista-espera input[type="text"] { flex: 1 1 200px; min-width: 0; padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio-chico); font-size: 15px; }
-    .lista-espera button { border: 0; background: var(--marino); color: var(--blanco); border-radius: 5px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .lista-espera input[type="email"], .lista-espera input[type="text"] { flex: 1 1 200px; min-width: 0; min-height: 52px; padding: 12px 14px; border: 1px solid var(--borde-campo); border-radius: var(--radio-chico); font-size: 16px; }
+    .lista-espera button { min-height: 48px; border: 2px solid var(--marino); background: var(--marino); color: var(--blanco); border-radius: var(--radio-chico); padding: 10px 18px; font-size: 16px; font-weight: 700; cursor: pointer; }
     .lista-espera button:disabled { opacity: .6; cursor: default; }
-    .lista-espera .le-mensaje { font-size: 14px; font-weight: 600; }
+    .lista-espera .le-mensaje { font-size: 15px; font-weight: 600; }
     .lista-espera .le-mensaje.error { color: #B2392F; }
-    .lista-espera .le-mensaje.ok { color: #1E7A46; }
+    .lista-espera .le-mensaje.ok { color: #1D7A47; }
 
     /* Calendario: solo lunes a viernes (sábados y domingos no se reservan) */
     .calendar-header, .calendar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .calendar-header-day { font-size: 12px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; padding: 0 2px 6px; }
-    .calendar-day { background: var(--blanco); border-radius: 12px; padding: 10px; min-height: 78px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border: 2px solid transparent; transition: border-color .15s, transform .15s; }
+    .calendar-day { container-type: inline-size; background: var(--blanco); border-radius: 14px; padding: 10px; min-height: 78px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border: 2px solid transparent; transition: border-color .15s, transform .15s; }
     .calendar-day:hover { border-color: var(--azul); }
-    .calendar-day-number { font-size: 24px; font-weight: 500; color: var(--azul); line-height: 1; }
-    .calendar-day-indicator { font-size: 11px; color: var(--suave); }
+    .calendar-day-number { font-size: 22px; font-weight: 700; color: var(--marino); line-height: 1; }
+    .calendar-day-indicator { font-size: 11px; line-height: 1.3; color: var(--suave); }
     .dots { display: flex; gap: 4px; }
     .dots i { flex: 1; max-width: 18px; height: 5px; border-radius: 3px; background: var(--azul); }
     .dots i.x { background: #B8C3D4; }
     .calendar-day.partial { background: #FFF5DE; }
-    .calendar-day.partial .calendar-day-number { color: #B07A0B; }
+    .calendar-day.partial .calendar-day-number { color: #9A6B06; }
     .calendar-day.full { background: #E4E9F1; }
-    .calendar-day.full .calendar-day-number { color: #8C98AC; text-decoration: line-through; text-decoration-thickness: 2px; }
+    .calendar-day.full .calendar-day-number { color: #6f7d96; text-decoration: line-through; text-decoration-thickness: 2px; }
     /* Hoy: borde azul y la etiqueta "HOY", sin tapar el color de su estado (libre, pocos, completo) */
     .calendar-day.today { border-color: var(--azul); position: relative; }
     .calendar-day.today::after { content: "HOY"; position: absolute; top: 6px; right: 6px; font-size: 9px; font-weight: 800; letter-spacing: .06em; color: var(--blanco); background: var(--azul); border-radius: 4px; padding: 1px 5px; line-height: 1.4; }
     .calendar-day.today.selected::after { background: var(--blanco); color: var(--marino); }
     .calendar-day.disabled { background: transparent; cursor: default; }
     .calendar-day.disabled:hover { border-color: transparent; }
-    .calendar-day.disabled .calendar-day-number { color: #9AAAC2; }
+    .calendar-day.disabled .calendar-day-number { color: #8296b8; }
     .calendar-day.selected { background: var(--marino); border-color: var(--marino); }
     .calendar-day.selected .calendar-day-number, .calendar-day.selected .calendar-day-indicator { color: var(--blanco); text-decoration: none; }
     .calendar-day.selected .dots i { background: var(--blanco); }
     .calendar-day.selected .dots i.x { background: var(--blanco); opacity: .3; }
+    /* Día muy angosto (6 o 7 columnas en un celular) */
+    @container (max-width: 40px) { .calendar-day-indicator { font-size: 8px; letter-spacing: -.02em; } }
 
-    .leyenda { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 13px; color: var(--suave); }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; color: var(--suave); }
     .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
     .leyenda i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 
     /* Reservas del día (estilo "Próximos eventos" de la web del CEQ) */
     #reservasDelDia { margin-top: 24px; }
-    .rd-titulo { font-size: 18px; font-weight: 700; color: var(--marino); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
-    .rd-titulo::before { content: ""; width: 4px; height: 1.1em; background: var(--marino); border-radius: 2px; }
+    .rd-titulo { font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 12px; }
     .rd-lista { display: grid; gap: 10px; }
-    .rd-item { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; background: var(--blanco); border-radius: 12px; padding: 12px 14px; align-items: center; }
-    .rd-hora { color: var(--azul); font-size: 22px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+    .rd-item { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; background: var(--blanco); border-radius: 16px; padding: 13px 18px; align-items: center; line-height: 1.4; }
+    .rd-hora { color: var(--marino); font-size: 21px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
     .rd-hora small { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
     .rd-item strong { color: var(--marino); display: block; overflow-wrap: anywhere; }
-    .rd-item em { color: var(--suave); font-size: 13px; font-style: normal; overflow-wrap: anywhere; }
+    .rd-item em { color: var(--suave); font-size: 14px; font-style: normal; overflow-wrap: anywhere; }
 
     /* ---------- Formulario ---------- */
     .form-panel { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 84px; }
-    .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .resumen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    /* Espacio y día elegido: se leen como un dato, no como un campo roto */
+    .resumen input:disabled { min-width: 0; padding-inline: 12px; background: var(--nota); border-color: transparent; color: var(--marino); -webkit-text-fill-color: var(--marino); font-weight: 700; opacity: 1; -webkit-appearance: none; appearance: none; }
+    .resumen input::-webkit-calendar-picker-indicator { display: none; }
     .campos { display: grid; gap: 14px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 13px; font-weight: 600; color: var(--marino); }
     .required { color: var(--lleno); }
-    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 14px; border-radius: var(--radio-chico); border: 1px solid var(--linea); background: var(--blanco); color: var(--texto); font: 15px var(--f); }
-    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(56,115,206,.18); }
-    .form-group input:disabled { background: transparent; border-style: dashed; color: var(--marino); font-weight: 600; -webkit-text-fill-color: var(--marino); opacity: 1; }
-    .form-group textarea { resize: vertical; min-height: 80px; }
-    .form-group select { cursor: pointer; }
+    .form-group textarea { resize: vertical; min-height: 96px; }
 
     /* Acompañantes: filas de nombre + celular */
-    .form-group[hidden] { display: none; }
-    .acomp-ayuda { font-size: 12px; color: var(--suave); }
+    .acomp-ayuda { font-size: 13px; font-weight: 400; color: var(--suave); }
     .acomp-lista { display: grid; gap: 8px; }
     .acomp-lista:empty { display: none; }
     .acomp-fila { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-    .form-group .acomp-fila input { padding: 10px 12px; font-size: 14px; }
-    .acomp-quitar { border: 1px solid var(--linea); background: var(--blanco); color: var(--suave); border-radius: 10px; width: 38px; height: 38px; font-size: 18px; line-height: 1; cursor: pointer; }
+    .form-group .acomp-fila input { min-height: 48px; padding: 10px 12px; }
+    .acomp-quitar { border: 1px solid var(--borde-campo); background: var(--blanco); color: var(--suave); border-radius: var(--radio-chico); width: 44px; height: 44px; font-size: 20px; line-height: 1; cursor: pointer; }
     .acomp-quitar:hover { border-color: var(--lleno); color: var(--lleno); }
-    .acomp-agregar { justify-self: start; border: 1px dashed var(--azul); background: transparent; color: var(--azul); border-radius: 10px; padding: 8px 14px; font: 600 14px var(--f); cursor: pointer; }
+    .acomp-agregar { justify-self: start; min-height: 44px; border: 1px dashed var(--marino); background: transparent; color: var(--marino); border-radius: var(--radio-chico); padding: 8px 14px; font: 700 14px var(--f); cursor: pointer; }
     .acomp-agregar:hover { background: var(--blanco); }
-    .acomp-agregar[hidden] { display: none; }
-    .acomp-aviso { font-size: 13px; color: var(--lleno); font-weight: 500; }
+    .acomp-aviso { font-size: 14px; color: var(--lleno); font-weight: 500; }
     .acomp-aviso:empty { display: none; }
 
     .hours-grid { display: grid; gap: 8px; }
-    .hour-btn { border: 1px solid var(--linea); background: var(--blanco); border-radius: 12px; padding: 10px 12px; cursor: pointer; color: var(--marino); text-align: left; font-size: 14px; font-weight: 600; }
-    .hour-btn:hover:not(:disabled) { border-color: var(--azul); }
-    .hour-btn.selected { background: var(--azul); border-color: var(--azul); color: var(--blanco); }
-    .hour-btn.full, .hour-btn.disabled { background: transparent; color: #8C9BB3; cursor: not-allowed; }
+    .hour-btn { min-height: 44px; border: 1px solid var(--linea); background: var(--blanco); border-radius: var(--radio-chico); padding: 10px 12px; cursor: pointer; color: var(--marino); text-align: left; font-size: 15px; font-weight: 700; }
+    .hour-btn:hover:not(:disabled) { border-color: var(--marino); }
+    .hour-btn.selected, .hour-btn.selected:hover { background: var(--marino); border-color: var(--marino); color: var(--blanco); }
+    .hour-btn.full, .hour-btn.disabled { background: transparent; color: #7888a5; cursor: not-allowed; }
     #hoursGrid:not(:has(.turno-btn)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #hoursGrid:not(:has(.turno-btn)) .hour-btn { text-align: center; }
     .turno-btn { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; }
-    .t-hora { font-size: 22px; font-weight: 500; color: var(--azul); line-height: 1; font-variant-numeric: tabular-nums; }
-    .t-info { display: grid; line-height: 1.25; }
+    .t-hora { font-size: 21px; font-weight: 700; color: var(--marino); line-height: 1; font-variant-numeric: tabular-nums; }
+    .t-info { display: grid; line-height: 1.3; }
     .t-nom { font-weight: 700; color: var(--marino); }
-    .t-rango { font-size: 12px; color: var(--suave); font-weight: 500; }
-    .t-estado { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
-    .turno-btn.full .t-hora, .turno-btn.full .t-nom { color: #9AAAC2; }
+    .t-rango { font-size: 13px; color: var(--suave); font-weight: 500; }
+    .t-estado { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--ok-bg); color: var(--ok); }
+    .turno-btn.full .t-hora, .turno-btn.full .t-nom { color: #8296b8; }
     .turno-btn.full .t-nom { text-decoration: line-through; }
     .turno-btn.full .t-estado { background: var(--lleno-bg); color: var(--lleno); }
     .turno-btn.selected .t-hora, .turno-btn.selected .t-nom, .turno-btn.selected .t-rango { color: var(--blanco); }
-    .turno-btn.selected .t-estado { background: var(--blanco); color: var(--azul); }
-    .vacio-turnos { font-size: 14px; color: var(--suave); background: var(--blanco); border-radius: 12px; padding: 14px; border: 1px dashed var(--linea); }
+    .turno-btn.selected .t-estado { background: var(--blanco); color: var(--marino); }
+    .vacio-turnos { font-size: 15px; color: var(--suave); background: var(--blanco); border-radius: 14px; padding: 14px 18px; }
     #hoursGrid:not(:empty) + .vacio-turnos { display: none; }
 
-    .selected-range { background: var(--blanco); border-radius: var(--radio-chico); padding: 10px 14px; color: var(--marino); font-weight: 600; font-size: 14px; border-left: 4px solid var(--azul); }
+    .selected-range { background: var(--nota); border-radius: 14px; padding: 12px 18px; color: var(--marino); font-weight: 700; font-size: 15px; }
 
-    .btn-primary { background: var(--azul); color: var(--blanco); border: 0; border-radius: 5px; padding: 14px 18px; font-size: 16px; font-weight: 600; cursor: pointer; }
-    .btn-primary:hover:not(:disabled) { background: var(--azul-hover); }
-    .btn-primary:disabled { background: #A9C0E6; cursor: not-allowed; }
-    .ayuda { font-size: 12px; color: var(--suave); text-align: center; margin-top: -6px; }
-    .ayuda a { color: var(--marino); }
+    .ayuda { font-size: 13px; line-height: 1.5; color: var(--suave); text-align: center; margin-top: -6px; }
+    .ayuda a { color: var(--marino); font-weight: 600; }
 
-    .status-message { padding: 12px 14px; border-radius: var(--radio-chico); font-size: 14px; font-weight: 500; }
     .status-message:empty { display: none; }
-    .status-success { background: var(--ok-bg); color: var(--ok); }
-    .status-error { background: var(--lleno-bg); color: var(--lleno); }
-
-    /* ---------- Pie ---------- */
-    .pie { background: var(--marino); color: #DCE7F7; }
-    .pie-in { max-width: 1200px; margin: 0 auto; padding: 28px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
-    .pie-marca { display: flex; gap: 14px; align-items: center; min-width: 0; }
-    .pie-marca img { width: 48px; height: 48px; background: var(--blanco); border-radius: 12px; padding: 4px; flex: none; }
-    .pie-version { font-size: 15px; font-weight: 600; color: var(--blanco); }
-    .pie-version b { font-weight: 600; font-size: 12px; background: rgba(255,255,255,.14); border-radius: 4px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-block; }
-    .pie-copy { color: #A9BEDF; font-size: 13px; margin-top: 3px; }
-    .pie-copy .sep { opacity: .5; margin: 0 4px; }
-    .pie-legal { font-size: 13px; margin-top: 4px; color: #A9BEDF; }
-    .pie-legal a { color: #D3E0F3; text-decoration: underline; text-decoration-color: rgba(211,224,243,.45); text-underline-offset: 3px; }
-    .pie-legal a:hover { color: var(--blanco); text-decoration-color: currentColor; }
-    .pie-legal .sep { opacity: .5; margin: 0 6px; }
-    /* Enlaces simples con ícono, sin caja: discretos, como el pie de la web del CEQ */
-    .pie-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
-    .pie-btn { display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; padding: 6px 0; color: #D3E0F3; font: 500 14px var(--f); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color .15s, text-decoration-color .15s; }
-    .pie-btn:hover { color: var(--blanco); text-decoration-color: currentColor; }
-    .pie-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
     /* ---------- Ventanas (modales) ---------- */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(23,56,116,.55); align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
-    .modal-caja { background: var(--blanco); border-radius: var(--radio); padding: 28px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto; display: grid; gap: 14px; }
-    .modal-caja h3 { color: var(--marino); font-size: 20px; display: flex; align-items: center; gap: 10px; }
-    .modal-caja h3::before { content: ""; width: 4px; height: 1.1em; background: var(--marino); border-radius: 2px; }
-    .modal-caja p { color: var(--texto); font-size: 15px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(18,42,88,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+    .modal-caja { background: var(--blanco); border-radius: var(--radio); padding: clamp(20px, 2.6vw, 34px); max-width: 500px; width: 100%; max-height: 90vh; max-height: 90dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; box-shadow: var(--sombra); }
+    .modal-caja h3 { font-size: clamp(21px, 1.8vw, 26px); font-weight: 800; letter-spacing: -.01em; }
+    .modal-caja p { font-size: 15px; }
     #textoAvisoEspacio { display: grid; gap: 14px; }
     .cuerpo-novedades { display: grid; gap: 14px; }
-    .novedades { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-    .novedades li { background: var(--tarjeta); border-left: 3px solid var(--azul); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--texto); }
+    .novedades { display: grid; gap: 10px; list-style: none; }
+    .novedades li { background: var(--nota); border-radius: 14px; padding: 12px 16px; font-size: 15px; line-height: 1.5; }
     .novedades li strong { color: var(--marino); display: block; margin-bottom: 2px; }
     .modal-caja .nota-legal { font-size: 14px; }
-    .cuerpo-novedades a { color: var(--azul); font-weight: 600; }
-    .modal-caja .datos-reserva { background: var(--tarjeta); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; color: var(--marino); }
-    .codigo { font-size: 24px; font-weight: 700; letter-spacing: .12em; text-align: center; color: var(--marino); background: var(--tarjeta); border: 2px dashed var(--azul); border-radius: 12px; padding: 12px; user-select: all; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .cuerpo-novedades a { color: var(--marino); font-weight: 700; }
+    .modal-caja .datos-reserva { background: var(--tarjeta); border-radius: 14px; padding: 14px 18px; display: grid; gap: 4px; color: var(--marino); }
+    .codigo { font-size: 24px; font-weight: 700; letter-spacing: .12em; text-align: center; color: var(--marino); background: var(--tarjeta); border: 2px dashed var(--azul); border-radius: var(--radio-chico); padding: 12px; user-select: all; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .modal-botones { display: flex; gap: 10px; }
-    .modal-botones button { flex: 1; }
-    .btn-secundario { background: transparent; color: var(--marino); border: 1px solid var(--marino); border-radius: 5px; padding: 13px 16px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .btn-calendario { display: block; text-align: center; text-decoration: none; }
-    .regla-cancelacion { font-size: 14px; background: var(--tarjeta); border-radius: 12px; padding: 10px 14px; }
-    .regla-cancelacion a { color: var(--marino); font-weight: 600; }
-    .modal textarea { width: 100%; padding: 12px; border: 1px solid var(--linea); border-radius: var(--radio-chico); font: 15px var(--f); min-height: 110px; resize: vertical; }
+    .modal-botones button { flex: 1; padding-inline: 12px; }
+    .regla-cancelacion { background: var(--nota); border-radius: 14px; padding: 12px 18px; }
+    .regla-cancelacion a { color: var(--marino); font-weight: 700; }
+    .modal textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--borde-campo); border-radius: var(--radio-chico); font: 16px var(--f); min-height: 120px; resize: vertical; }
 
     /* ---------- Tablet ---------- */
     @media (max-width: 1000px) {
       .contenido { grid-template-columns: minmax(0, 1fr); }
       .form-panel { position: static; }
-      .form-panel .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .form-panel .campos { grid-template-columns: 1fr 1fr; gap: 16px; }
       .form-panel .campos .ancho { grid-column: 1 / -1; }
-    }
-    /* Pie en tablet: logo y textos a la izquierda; los dos enlaces apilados a la
-       derecha, en la misma fila (en una sola línea no entran y caían desalineados) */
-    @media (min-width: 641px) and (max-width: 1000px) {
-      .pie-in { flex-wrap: nowrap; align-items: center; }
-      .pie-acciones { flex-direction: column; align-items: flex-end; gap: 2px; flex: none; padding-left: 24px; border-left: 1px solid rgba(255,255,255,.15); }
-      .pie-copy .sep { display: none; }
-      .pie-copy span.resto { display: block; }
     }
     /* ---------- Teléfono ---------- */
     @media (max-width: 640px) {
-      body { font-size: 15px; }
-      .topbar-in { padding: 8px 16px; }
-      .marca img { width: 34px; height: 34px; }
-      .marca b { font-size: 18px; }
-      .menu { gap: 14px; }
-      .menu a, .menu button { font-size: 13px; }
-      .portada-in { padding: 22px 16px 16px; }
-      .contenido { padding: 0 12px 32px; gap: 16px; }
-      .panel { padding: 18px 14px; border-radius: 16px; }
-      .titulo-seccion { font-size: 20px; }
-      .calendar-month { font-size: 22px; white-space: nowrap; flex-basis: 100%; }
+      .portada .pastilla { margin-left: 0; }
+      .contenido { gap: 16px; }
+      .calendar-month { white-space: nowrap; flex-basis: 100%; }
       .calendar-nav { gap: 6px; flex-wrap: wrap; }
-      .calendar-nav button { padding: 7px 10px; }
+      .calendar-nav button { flex: 1; padding: 8px 8px; }
       .calendar-header, .calendar-grid { gap: 5px; }
-      .calendar-day { min-height: 60px; padding: 7px; border-radius: 10px; }
-      .calendar-day-number { font-size: 19px; }
+      .calendar-header-day { letter-spacing: 0; }
+      .calendar-day { min-height: 62px; padding: 7px 5px; }
+      .calendar-day-number { font-size: 18px; }
       /* En el celular el día es angosto: "HOY" va arriba, sobre el borde, así no tapa el número */
       .calendar-day.today::after { top: -6px; right: auto; left: 50%; transform: translateX(-50%); font-size: 8px; padding: 1px 4px; }
       .dots { gap: 2px; }
-      .form-panel .campos { grid-template-columns: 1fr; }
-      .resumen { grid-template-columns: 1fr 1fr; }
-      /* Pie en celular: todo centrado y apilado.
-         Orden: logo → nombre del sistema → enlaces → línea → copyright */
-      .pie-in { padding: 28px 16px 22px; flex-direction: column; align-items: center; text-align: center; gap: 0; }
-      .pie-marca, .pie-marca > div { display: contents; }
-      .pie-marca img { order: 1; width: 52px; height: 52px; margin-bottom: 12px; }
-      .pie-version { order: 2; }
-      .pie-acciones { order: 3; justify-content: center; gap: 4px 18px; margin: 14px 0 18px; }
-      .pie-btn { font-size: 13px; }
-      .pie-legal { order: 5; width: 100%; margin-top: 6px; font-size: 12px; }
-      .pie-copy { order: 4; width: 100%; margin-top: 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12px; line-height: 1.6; }
-      .pie-copy .sep { display: none; }
-      .pie-copy span.resto { display: block; }
+      .form-panel .campos { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* Teléfonos angostos: menos margen para que el calendario entre hasta con 7 columnas */
+    @media (max-width: 420px) {
+      .contenido { width: calc(100% - 20px); }
+      .contenido > .panel { padding: 20px 12px; }
+      .calendar-header, .calendar-grid { gap: 3px; }
+      .calendar-header-day { font-size: 11px; padding-inline: 0; text-align: center; }
+      .calendar-day { border-radius: 10px; padding: 6px 3px; }
+      .calendar-day-number { font-size: 17px; }
+      .turno-btn { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; padding: 12px 10px; }
+      .t-hora { font-size: 19px; }
+    }
+    @media (max-width: 360px) { .resumen { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body>
@@ -334,9 +235,15 @@
         <img src="logo-ceq.png" alt="">
         <b>CEQ</b>
       </a>
-      <nav aria-label="Principal">
+      <button type="button" class="menu-boton" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú</button>
+      <nav id="menu" aria-label="Principal">
         <ul class="menu">
-          <li><a href="#" class="activo">Reservas</a></li>
+          <li><a href="https://ceq-una.com/noticias/">Noticias</a></li>
+          <li><a href="https://ceq-una.com/eventos/">Eventos</a></li>
+          <li><a href="https://ceq-una.com/documentos/">Documentos</a></li>
+          <li><a href="https://ceq-una.com/convenios/">Convenios</a></li>
+          <li><a href="https://ceq-una.com/contacto/">Contacto</a></li>
+          <li><a href="#" class="activo" aria-current="page">Reservas</a></li>
           <li><a class="admin" href="https://ceq-una.com/reservas/admin.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</a></li>
         </ul>
       </nav>
@@ -397,7 +304,7 @@
       <div class="calendar-grid" id="calendarGrid"></div>
 
       <div class="leyenda">
-        <span><i style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #C9DBF3"></i>Turnos libres</span>
+        <span><i style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #c3d8f3"></i>Turnos libres</span>
         <span><i style="background:#FFF5DE;box-shadow:inset 0 0 0 1px #E9C97A"></i>Quedan pocos</span>
         <span><i style="background:#E4E9F1;box-shadow:inset 0 0 0 1px #C3CCDA"></i>Completo</span>
         <span><i style="background:#173874"></i>Día elegido</span>
@@ -2397,7 +2304,7 @@
   <div id="modalReporte" class="modal">
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloReporte">
       <h3 id="tituloReporte">Reportar un problema</h3>
-      <label for="reporteTexto" id="reporteIntro" style="font-size:14px;color:#5A6B85;">Contanos qué hiciste y qué pasó.</label>
+      <label for="reporteTexto" id="reporteIntro" style="font-size:15px;color:var(--suave);">Contanos qué hiciste y qué pasó.</label>
       <textarea id="reporteTexto" placeholder="Ej: elegí el martes 11, toqué Merienda y no se habilitó el botón"></textarea>
       <div class="modal-botones">
         <button id="btnCancelarReporte" class="btn-secundario" onclick="cerrarModalReporte()">Cancelar</button>
@@ -2494,7 +2401,6 @@
       if (tipo === 'error') {
         alertDiv.style.background = 'rgba(211, 47, 47, 0.15)';
         alertDiv.style.color = '#c33';
-        alertDiv.style.borderLeft = '3px solid #d32f2f';
       }
       
       alertDiv.textContent = texto;

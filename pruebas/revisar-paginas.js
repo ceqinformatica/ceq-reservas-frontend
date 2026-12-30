@@ -2,6 +2,7 @@
 //  - que el JavaScript de cada página no tenga errores de escritura (si tuviera, la página no andaría),
 //  - que vercel.json sea válido,
 //  - que existan las páginas a las que apuntan los enlaces internos (terminos.html, privacidad.html, ...),
+//  - que existan los archivos propios enlazados (css, js, fuentes, imágenes),
 //  - que los archivos propios se enlacen con rutas relativas (las páginas se ven bajo ceq-una.com/reservas/),
 //  - que solo la dirección vieja redirija a la nueva (si redirigiera la de vercel.app, habría un bucle).
 // Uso: node pruebas/revisar-paginas.js
@@ -27,10 +28,25 @@ for (const pagina of paginas) {
   const absolutas = html.match(/(?:\s(?:src|href|action|poster|srcset)\s*=\s*["']?|url\(\s*["']?)\/(?!\/)[^"')\s>]*|\$\{location\.origin\}\/|(?:fetch|window\.open)\(\s*["'`]\/(?!\/)|location(?:\.href)?\s*=\s*["'`]\/(?!\/)/g);
   if (absolutas) falla(`${pagina}: rutas que empiezan con "/": ${absolutas.map(a => a.trim()).join(', ')}`);
   else ok(`${pagina}: sin rutas que empiecen con "/"`);
+  // Archivos propios enlazados (estilos, JavaScript, fuentes, imágenes), sin el ?v=
+  const enlazados = [...html.matchAll(/(?:\s(?:src|href)=["']|url\(\s*["']?)([^"'()?#:\s${}]+\.(?:css|js|woff2?|png|jpe?g|svg|ico|webp))(?:\?[^"')\s]*)?["')]/gi)].map(m => m[1]);
+  for (const archivo of new Set(enlazados)) {
+    if (fs.existsSync(path.join(raiz, archivo))) ok(`${pagina}: el archivo ${archivo} existe`);
+    else falla(`${pagina}: usa ${archivo}, pero ese archivo no existe`);
+  }
   // Enlaces a otras páginas del mismo sitio
   for (const [, destino] of html.matchAll(/href="([a-z0-9-]+\.html)(?:[?#][^"]*)?"/gi)) {
     if (fs.existsSync(path.join(raiz, destino))) ok(`${pagina}: el enlace a ${destino} existe`);
     else falla(`${pagina}: enlace a ${destino}, pero esa página no existe`);
+  }
+}
+
+// Lo mismo para lo que enlazan las hojas de estilo (la tipografía)
+for (const hoja of fs.readdirSync(raiz).filter(f => f.endsWith('.css'))) {
+  const css = fs.readFileSync(path.join(raiz, hoja), 'utf8');
+  for (const [, archivo] of css.matchAll(/url\(\s*["']?(?!data:)([^"')?#\s]+)/g)) {
+    if (!archivo.startsWith('/') && fs.existsSync(path.join(raiz, archivo))) ok(`${hoja}: el archivo ${archivo} existe`);
+    else falla(`${hoja}: usa ${archivo}, que no existe o empieza con "/"`);
   }
 }
 
