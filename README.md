@@ -1,6 +1,10 @@
 # Sistema de Reservas del CEQ: páginas
 
-Páginas del sistema de reservas del Centro de Estudiantes de Química (CEQ-UNA), publicadas en **Vercel** como https://reservas.ceq-una.com.
+Páginas del sistema de reservas del Centro de Estudiantes de Química (CEQ-UNA), publicadas en **Vercel** y visibles en https://ceq-una.com/reservas/.
+
+La web del CEQ (repo [`ceq-web`](https://github.com/ceqinformatica/ceq-web), un Worker de Cloudflare) pide las páginas a `ceq-reservas-frontend-pink.vercel.app` y las muestra en `/reservas/`: si se cambia ese dominio de Vercel, hay que cambiarlo también allá. Por eso los archivos propios (logo, íconos) se enlazan con rutas relativas, sin `/` adelante.
+
+La dirección vieja, `reservas.ceq-una.com`, redirige a la nueva conservando lo que va después del `?` (ver `vercel.json`). La redirección es **temporal** (`"permanent": false`) para poder volver atrás; cuando esté todo probado se puede pasar a `true`. Solo vale para ese nombre: el de `vercel.app` no tiene que redirigir nunca, porque se armaría un bucle.
 
 | Archivo | Qué es |
 |---|---|
@@ -8,7 +12,7 @@ Páginas del sistema de reservas del Centro de Estudiantes de Química (CEQ-UNA)
 | `cancelar.html` | Cancelar una reserva con el código o con el enlace "Cancelar mi reserva" de los correos. |
 | `admin.html` | Panel de administración (reservas, bloqueos, meses, prioridad, exportar a Excel y reportes). Con la contraseña del admin supremo aparece además la pestaña **Avanzado** (espacios, eliminar registros, actividad y seguridad). |
 | `terminos.html`, `privacidad.html` | Términos y condiciones y Política de privacidad (enlazadas al pie de la página y debajo del botón de reservar). Si cambian las reglas (turnos, límites, plazos), actualizar también estos textos. |
-| `vercel.json` | Cabeceras de seguridad que agrega Vercel: entre otras, impide que el panel de administración se pueda mostrar dentro de otra página. |
+| `vercel.json` | Cabeceras de seguridad que agrega Vercel (entre otras, impide que el panel de administración se pueda mostrar dentro de otra página) y la redirección de la dirección vieja. |
 | `pruebas/revisar-paginas.js` | Revisión automática que GitHub corre sola con cada cambio (archivo `.github/workflows/revisar.yml`): que el JavaScript de las páginas no tenga errores, que no haya enlaces rotos entre páginas y que `vercel.json` sea válido. ✅ = todo bien; ❌ = mirar la pestaña **Actions**. |
 | `logo-ceq.png`, `favicon.ico`, `favicon-192.png`, `apple-touch-icon.png` | Logo e íconos del sitio. |
 

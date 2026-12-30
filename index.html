@@ -7,14 +7,14 @@
 <!-- Texto que muestran Google y WhatsApp al compartir el enlace (sin esto, Google tomaba el aviso del Altillo) -->
 <meta name="description" content="Sistema de reservas de espacios del Centro de Estudiantes de Química (CEQ-UNA). Consultá la disponibilidad del Frente y reservá tu turno en línea.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://reservas.ceq-una.com/">
+<meta property="og:url" content="https://ceq-una.com/reservas/">
 <meta property="og:title" content="Reservas · Centro de Estudiantes de Química">
 <meta property="og:description" content="Consultá la disponibilidad del Frente y reservá tu turno en línea.">
-<meta property="og:image" content="https://reservas.ceq-una.com/favicon-192.png">
+<meta property="og:image" content="https://ceq-una.com/reservas/favicon-192.png">
 <!-- Ícono de la pestaña, de los buscadores y del acceso directo en celulares -->
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -330,14 +330,14 @@
 <body>
   <header class="topbar">
     <div class="topbar-in">
-      <a class="marca" href="https://cequna2.wordpress.com/" aria-label="Centro de Estudiantes de Química, ir a la web">
+      <a class="marca" href="https://ceq-una.com/" aria-label="Centro de Estudiantes de Química, ir a la web">
         <img src="logo-ceq.png" alt="">
         <b>CEQ</b>
       </a>
       <nav aria-label="Principal">
         <ul class="menu">
           <li><a href="#" class="activo">Reservas</a></li>
-          <li><a class="admin" href="https://reservas.ceq-una.com/admin.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</a></li>
+          <li><a class="admin" href="https://ceq-una.com/reservas/admin.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</a></li>
         </ul>
       </nav>
     </div>
@@ -2282,7 +2282,7 @@
         text: `Reserva del ${espacios[espacioId]} - CEQ`,
         dates: `${dia}T${horaInicio.replace(':', '')}00/${dia}T${horaFin.replace(':', '')}00`,
         ctz: 'America/Asuncion',
-        details: `Horario: ${descripcionHorario(espacioId, horaInicio, horaFin)}\nPara cancelar, usá el código de tu email de confirmación en https://reservas.ceq-una.com/cancelar.html`,
+        details: `Horario: ${descripcionHorario(espacioId, horaInicio, horaFin)}\nPara cancelar, usá el código de tu email de confirmación en https://ceq-una.com/reservas/cancelar.html`,
         location: 'Centro de Estudiantes de Química - Facultad de Ciencias Químicas (UNA)'
       });
       return 'https://calendar.google.com/calendar/render?' + params.toString();
@@ -2412,7 +2412,7 @@
       sessionStorage.clear();
       localStorage.removeItem('reservasCache');
       setTimeout(() => {
-        window.location.href = 'https://reservas.ceq-una.com/cancelar.html';
+        window.location.href = 'https://ceq-una.com/reservas/cancelar.html';
       }, 100);
     }
 

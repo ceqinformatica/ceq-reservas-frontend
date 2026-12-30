@@ -7,9 +7,9 @@
 <!-- El panel no tiene que aparecer en Google -->
 <meta name="robots" content="noindex, nofollow">
 <!-- Ícono de la pestaña y del acceso directo en celulares -->
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
   <!-- SheetJS para Excel (XLSX.writeFile ya descarga el archivo por sí solo; FileSaver no hacía falta, SUPPLY-001) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -579,7 +579,7 @@
         <input type="password" id="passwordInput" placeholder="Ingresá la contraseña" autocomplete="current-password">
       </div>
       <button onclick="login()">Ingresar</button>
-      <p class="login-volver"><a href="https://reservas.ceq-una.com/">← Volver a reservas</a></p>
+      <p class="login-volver"><a href="https://ceq-una.com/reservas/">← Volver a reservas</a></p>
     </div>
   </div>
 
@@ -587,15 +587,15 @@
   <div class="admin-hidden" id="adminPanel">
     <header class="topbar">
       <div class="topbar-in">
-        <a class="marca" href="https://reservas.ceq-una.com/" aria-label="Ir a la página de reservas">
+        <a class="marca" href="https://ceq-una.com/reservas/" aria-label="Ir a la página de reservas">
           <img src="logo-ceq.png" alt="">
           <b>CEQ</b>
           <span class="rol" id="rolEtiqueta">Admin</span>
         </a>
         <nav aria-label="Principal">
           <ul class="menu">
-            <li class="solo-pc"><a href="https://reservas.ceq-una.com/">Ver página pública</a></li>
-            <li class="solo-pc"><a href="https://reservas.ceq-una.com/pantalla.html" target="_blank" rel="noopener">Modo pantalla</a></li>
+            <li class="solo-pc"><a href="https://ceq-una.com/reservas/">Ver página pública</a></li>
+            <li class="solo-pc"><a href="https://ceq-una.com/reservas/pantalla.html" target="_blank" rel="noopener">Modo pantalla</a></li>
             <li><button class="logout-btn" onclick="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button></li>
           </ul>
         </nav>
@@ -1279,7 +1279,7 @@
 
           <h3 class="mt">Términos y privacidad</h3>
           <p class="nota">
-            Los Términos y condiciones y la Política de privacidad que ve la gente (reservas.ceq-una.com/terminos.html y
+            Los Términos y condiciones y la Política de privacidad que ve la gente (ceq-una.com/reservas/terminos.html y
             /privacidad.html). Para un error de tipeo usá <strong>Guardar corrección</strong> (queda la misma versión);
             para un cambio de verdad, <strong>Publicar versión nueva</strong>: sube el número de versión, pone la fecha de
             vigencia y la versión anterior queda guardada en el historial.
@@ -1830,7 +1830,7 @@
         return;
       }
       document.getElementById('passwordInput').value = '';
-      window.location.href = 'https://reservas.ceq-una.com/';
+      window.location.href = 'https://ceq-una.com/reservas/';
     }
 
     // Verificar sesión activa consultando al backend (ya no se puede leer el
@@ -3853,7 +3853,7 @@
         </style></head><body>
         <p class="aviso">En la ventana de imprimir, elegí <b>"Guardar como PDF"</b> como destino. Después mandale el archivo a la persona y borralo de tu computadora.</p>
         <div class="cabeza">
-          <img src="${location.origin}/logo-ceq.png" alt="">
+          <img src="${new URL('logo-ceq.png', location.href).href}" alt="">
           <div><h1>Datos personales en el Sistema de Reservas</h1>
           <p>Centro de Estudiantes de Química · Facultad de Ciencias Químicas (UNA) · reservas@ceq-una.com</p></div>
         </div>
@@ -4616,8 +4616,8 @@
       nombre: 'Ana Pérez', espacio: 'Frente', fecha: 'jueves 19/11/2026', horario: 'Desayuno (07:00 - 10:00)', numero: '1234',
       motivo: 'Mantenimiento del espacio', cambios: 'día u horario', saludo: 'Hola, Ana:', mes: 'noviembre de 2026',
       dia: 'jueves 19/11/2026', dia_corto: 'jueves 19/11', turno: 'Desayuno',
-      enlace_quitar: 'https://reservas.ceq-una.com/lista-espera.html?… (enlace para salir de la lista)',
-      enlace_reservar: 'https://reservas.ceq-una.com/?fecha=2026-11-19&espacio=3'
+      enlace_quitar: 'https://ceq-una.com/reservas/lista-espera.html?… (enlace para salir de la lista)',
+      enlace_reservar: 'https://ceq-una.com/reservas/?fecha=2026-11-19&espacio=3'
     };
 
     function armarSelectorCorreos() {
@@ -5881,7 +5881,7 @@
           .aviso { margin: 0 0 12px; padding: 8px 10px; background: #fff7d6; border: 1px solid #e8d68a; font-size: 9.5pt; }
         </style></head><body>
         <p class="aviso">En la ventana de imprimir, elegí <b>"Guardar como PDF"</b> como destino.</p>
-        <div class="cabeza"><img src="${location.origin}/logo-ceq.png" alt="">
+        <div class="cabeza"><img src="${new URL('logo-ceq.png', location.href).href}" alt="">
           <div><h1>Informe del Sistema de Reservas</h1>
           <p>Centro de Estudiantes de Química · Del ${e(dmy(d.desde))} al ${e(dmy(d.hasta))} · Generado el ${e(fechaHoraAsuncion(d.generado_en))}</p></div></div>
         <div class="numeros">

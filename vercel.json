@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "reservas.ceq-una.com" }], "destination": "https://ceq-una.com/reservas/", "permanent": false },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "reservas.ceq-una.com" }], "destination": "https://ceq-una.com/reservas/:path*", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

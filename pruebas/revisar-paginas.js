@@ -1,7 +1,9 @@
 // Revisión automática de las páginas (la corre GitHub en cada cambio):
 //  - que el JavaScript de cada página no tenga errores de escritura (si tuviera, la página no andaría),
 //  - que vercel.json sea válido,
-//  - que existan las páginas a las que apuntan los enlaces internos (terminos.html, privacidad.html, ...).
+//  - que existan las páginas a las que apuntan los enlaces internos (terminos.html, privacidad.html, ...),
+//  - que los archivos propios se enlacen con rutas relativas (las páginas se ven bajo ceq-una.com/reservas/),
+//  - que solo la dirección vieja redirija a la nueva (si redirigiera la de vercel.app, habría un bucle).
 // Uso: node pruebas/revisar-paginas.js
 const fs = require('fs');
 const path = require('path');
@@ -21,6 +23,10 @@ for (const pagina of paginas) {
     try { new vm.Script(codigo, { filename: `${pagina} (script ${i + 1})` }); ok(`${pagina}: script ${i + 1} sin errores`); }
     catch (e) { falla(`${pagina}: script ${i + 1} -> ${e.message}`); }
   });
+  // Nada de "/logo-ceq.png": bajo /reservas/ buscaría el archivo en la raíz de la web del CEQ
+  const absolutas = html.match(/(?:\s(?:src|href|action|poster|srcset)\s*=\s*["']?|url\(\s*["']?)\/(?!\/)[^"')\s>]*|\$\{location\.origin\}\/|(?:fetch|window\.open)\(\s*["'`]\/(?!\/)|location(?:\.href)?\s*=\s*["'`]\/(?!\/)/g);
+  if (absolutas) falla(`${pagina}: rutas que empiezan con "/": ${absolutas.map(a => a.trim()).join(', ')}`);
+  else ok(`${pagina}: sin rutas que empiecen con "/"`);
   // Enlaces a otras páginas del mismo sitio
   for (const [, destino] of html.matchAll(/href="([a-z0-9-]+\.html)(?:[?#][^"]*)?"/gi)) {
     if (fs.existsSync(path.join(raiz, destino))) ok(`${pagina}: el enlace a ${destino} existe`);
@@ -39,6 +45,9 @@ if (fs.existsSync(vercel)) {
     const todas = (conf.headers || []).find(h => h.source === '/(.*)');
     if (todas && todas.headers.some(h => h.key === 'Content-Security-Policy' && /frame-ancestors 'self'/.test(h.value))) ok("vercel.json: todas las páginas llevan frame-ancestors 'self'");
     else falla("vercel.json: falta frame-ancestors 'self' para todas las páginas");
+    const redirigen = conf.redirects || [];
+    if (redirigen.length && redirigen.every(r => (r.has || []).some(h => h.type === 'host' && h.value === 'reservas.ceq-una.com') && String(r.destination).startsWith('https://ceq-una.com/reservas/'))) ok('vercel.json: solo reservas.ceq-una.com redirige a ceq-una.com/reservas/');
+    else falla('vercel.json: la redirección tiene que valer solo para reservas.ceq-una.com y llevar a https://ceq-una.com/reservas/');
   } catch (e) { falla('vercel.json no es JSON válido: ' + e.message); }
 }
 
