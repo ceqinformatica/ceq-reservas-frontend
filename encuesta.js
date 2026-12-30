@@ -1,5 +1,5 @@
-// Encuestas propias de Reservas: el mismo componente en la página (index.html), al cancelar
-// (cancelar.html) y en la vista previa del panel (admin.html).
+// Encuestas propias de Reservas: una ventana emergente que primero pregunta si se la quiere contestar
+// (index.html y cancelar.html) y la vista previa del panel (admin.html).
 //  - Cada toque se guarda solo; "Enviar" solo se asegura de que esté guardado y agradece.
 //  - Anónima. En el navegador queda únicamente `encuesta:<id>` = 'respondida' o 'cerrada'.
 //  - Todo lo que escribe el admin se muestra con textContent (nunca como HTML).
@@ -12,6 +12,7 @@
   const TIPOS = ['estrellas', 'opcion', 'varias', 'texto'];
   const enMemoria = {}; // por si el navegador no deja usar localStorage
   let contador = 0;
+  let ventana = null; // la ventana abierta (de a una por vez)
 
   function leerMarca(id) {
     try { return localStorage.getItem('encuesta:' + id) || enMemoria[id] || ''; } catch (e) { return enMemoria[id] || ''; }
@@ -29,11 +30,10 @@
       e.preguntas.every(p => p && typeof p.id === 'string' && TIPOS.includes(p.tipo));
   }
 
-  // Respondida: no aparece más. Cerrada: solo deja de aparecer la tarjeta de la página.
+  // Respondida, o cerrada ("No, gracias", la X o Escape): no se vuelve a preguntar en ningún lugar.
   function puedeMostrar(encuesta, lugar) {
     if (!esValida(encuesta) || !encuesta.lugares.includes(lugar)) return false;
-    const marca = leerMarca(encuesta.id);
-    return marca !== 'respondida' && !(lugar === 'pagina' && marca === 'cerrada');
+    return !leerMarca(encuesta.id);
   }
 
   function uuid() {
@@ -92,14 +92,15 @@
     });
   }
 
-  // opciones: { api, lugar, vistaPrevia, nivelTitulo, alCerrar, alResponder }
+  // opciones: { api, lugar, vistaPrevia, nivelTitulo, alCerrar }. Con alCerrar, al agradecer hay un
+  // botón "Cerrar"; con vistaPrevia además de alCerrar, se ve como de verdad pero sin enviar nada.
   function montar(contenedor, encuesta, opciones = {}) {
-    const { api, lugar, vistaPrevia = false, alCerrar, alResponder } = opciones;
+    const { api, lugar, vistaPrevia = false, alCerrar } = opciones;
     const n = ++contador;
     const envio = uuid();
     const valores = {};
     let version = 0, guardada = 0, temporizador = null, cadena = Promise.resolve(true);
-    let terminada = false, destruida = false, avisado = false;
+    let terminada = false, destruida = false;
 
     const raiz = el('div', 'cq');
     const cabecera = el('div', 'cq-cabecera');
@@ -116,12 +117,7 @@
     estado.setAttribute('aria-live', 'polite');
     const pie = el('div', 'cq-pie');
     const botonEnviar = boton('cq-enviar', 'Enviar', enviar);
-    const botonCerrar = alCerrar ? boton('cq-cerrar', 'Ahora no', () => {
-      marcar(encuesta.id, 'cerrada');
-      alCerrar();
-    }) : null;
     pie.appendChild(botonEnviar);
-    if (botonCerrar) pie.appendChild(botonCerrar);
     const anonima = el('p', 'cq-nota', 'Es anónima: no guardamos tu nombre ni tu correo.');
     raiz.append(cabecera, cuerpo, estado, pie, anonima);
     raiz.setAttribute('role', 'group');
@@ -129,7 +125,7 @@
     contenedor.replaceChildren(raiz);
 
     // Primero una sola pregunta: que el primer paso sea un toque. Si es de texto, se ven todas
-    const todas = vistaPrevia || encuesta.preguntas[0].tipo === 'texto';
+    const todas = (vistaPrevia && !alCerrar) || encuesta.preguntas[0].tipo === 'texto';
     bloques.forEach((b, i) => { b.hidden = !todas && i > 0; });
     botonEnviar.hidden = !todas;
 
@@ -142,12 +138,7 @@
       if (valor === undefined) delete valores[pid];
       else valores[pid] = valor;
       version++;
-      const hay = Object.keys(valores).length > 0;
-      if (hay) {
-        revelar();
-        if (botonCerrar) botonCerrar.hidden = true;
-        if (!avisado && !vistaPrevia) { avisado = true; if (alResponder) alResponder(); }
-      }
+      if (Object.keys(valores).length) revelar();
       if (estado.textContent && !estado.querySelector('button')) estado.textContent = '';
       clearTimeout(temporizador);
       if (vistaPrevia) return;
@@ -302,13 +293,11 @@
       estado.className = 'cq-estado';
       estado.replaceChildren(gracias);
       [cabecera, cuerpo, pie, anonima].forEach(x => { x.hidden = true; });
-      if (alCerrar && !vistaPrevia) {
+      if (alCerrar) {
         pie.hidden = false;
-        botonEnviar.hidden = true;
-        botonCerrar.hidden = false;
-        botonCerrar.textContent = 'Cerrar';
-      }
-      if (vistaPrevia) {
+        pie.replaceChildren(boton('cq-enviar', 'Cerrar', alCerrar));
+        gracias.focus({ preventScroll: true });
+      } else if (vistaPrevia) {
         estado.appendChild(boton('cq-cerrar', 'Volver a la encuesta', () => {
           estado.textContent = '';
           [cabecera, cuerpo, pie, anonima].forEach(x => { x.hidden = false; });
@@ -344,9 +333,6 @@
     }
 
     return {
-      id: encuesta.id,
-      hayRespuestas: () => avisado,
-      vaciar: () => (vistaPrevia || version === guardada ? Promise.resolve(true) : guardar()),
       destruir() {
         if (!vistaPrevia && version !== guardada) guardar();
         destruida = true;
@@ -357,5 +343,72 @@
     };
   }
 
-  window.CEQEncuesta = { montar, puedeMostrar, esValida };
+  // La ventana emergente. Primero pregunta si se la quiere contestar; con "Sí" se monta la encuesta
+  // ahí mismo. "No, gracias", la X y Escape la marcan como cerrada; un toque en el fondo no hace nada.
+  // opciones: { api, lugar, vistaPrevia, alCerrar }. Devuelve null si no corresponde mostrarla.
+  function abrirVentana(encuesta, opciones = {}) {
+    const { api, lugar, vistaPrevia = false, alCerrar } = opciones;
+    if (ventana || document.querySelector('dialog[open]')) return null;
+    if (!(vistaPrevia ? esValida(encuesta) : puedeMostrar(encuesta, lugar))) return null;
+    const dialogo = el('dialog', 'cq-ventana');
+    if (typeof dialogo.showModal !== 'function') return null;
+    const antes = document.activeElement;
+    const n = ++contador;
+    let forma = null, abierta = true;
+
+    // Cierra sin marcar nada (la encuesta se retiró, se cambió o ya se agradeció)
+    function cerrar() {
+      if (!abierta) return;
+      abierta = false;
+      ventana = null;
+      if (forma) forma.destruir(); // guarda lo que haya quedado pendiente
+      if (dialogo.open) dialogo.close();
+      dialogo.remove();
+      document.documentElement.classList.remove('cq-sin-scroll');
+      if (antes && antes !== document.body && antes.isConnected) antes.focus({ preventScroll: true });
+      if (alCerrar) alCerrar();
+    }
+    function rechazar() {
+      if (!abierta) return;
+      if (!vistaPrevia) marcar(encuesta.id, 'cerrada');
+      cerrar();
+    }
+
+    const x = boton('cq-x', '×', rechazar);
+    x.setAttribute('aria-label', 'Cerrar');
+    const barra = el('div', 'cq-barra');
+    barra.appendChild(x);
+
+    const cuerpo = el('div', 'cq-ventana-cuerpo');
+    const paso = el('div', 'cq-paso');
+    const pregunta = el('h2', 'cq-consulta', '¿Podés completar esta encuesta?');
+    pregunta.id = `cqv${n}-consulta`;
+    const si = boton('cq-si', 'Sí, responder', () => {
+      paso.remove();
+      forma = montar(cuerpo, encuesta, { api, lugar, vistaPrevia, alCerrar: cerrar });
+      const titulo = cuerpo.querySelector('.cq-titulo');
+      dialogo.setAttribute('aria-labelledby', titulo.id);
+      titulo.tabIndex = -1;
+      cuerpo.scrollTop = 0;
+      titulo.focus({ preventScroll: true });
+    });
+    const botones = el('div', 'cq-botones');
+    botones.append(si, boton('cq-no', 'No, gracias', rechazar));
+    paso.append(pregunta, el('p', 'cq-cual', encuesta.titulo), el('p', 'cq-aclara', 'Es corta y anónima.'), botones);
+    cuerpo.appendChild(paso);
+
+    dialogo.append(barra, cuerpo);
+    dialogo.setAttribute('aria-labelledby', pregunta.id);
+    dialogo.addEventListener('cancel', ev => { ev.preventDefault(); rechazar(); });
+    dialogo.addEventListener('close', rechazar); // por si el navegador la cierra sin pasar por "cancel"
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+    document.documentElement.classList.add('cq-sin-scroll');
+    si.focus({ preventScroll: true });
+
+    ventana = { id: encuesta.id, lugar, preguntando: () => !forma, cerrar };
+    return ventana;
+  }
+
+  window.CEQEncuesta = { montar, abrirVentana, puedeMostrar, esValida };
 })();

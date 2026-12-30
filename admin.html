@@ -16,8 +16,8 @@
 
 <link rel="preload" href="fuentes/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="encuesta.css?v=1">
-  <script src="encuesta.js?v=1"></script>
+  <link rel="stylesheet" href="encuesta.css?v=2">
+  <script src="encuesta.js?v=2"></script>
   <style>
   @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fuentes/InterVariable.woff2) format("woff2"); }
     /* Mismo diseño que index.html (identidad de la web oficial del CEQ) */
@@ -484,6 +484,7 @@
     .enc-preguntas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .enc-previa { position: sticky; top: 76px; display: grid; gap: 8px; min-width: 0; max-height: calc(100vh - 90px); overflow-y: auto; }
     .enc-previa .cq-caja { border: 1px solid var(--linea); }
+    .enc-previa > button { justify-self: start; margin: 3px; }
     .enc-barra { grid-column: 1 / -1; margin-top: 0; }
     .enc-filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 12px 0; }
     .enc-filtros label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--marino); }
@@ -1088,9 +1089,10 @@
 
           <h3 class="mt">Encuestas</h3>
           <p class="nota">
-            Preguntas cortas para saber qué opina la gente de la página de reservas. Se contestan ahí mismo,
-            con un toque, y son anónimas: no se guarda nombre, correo ni número de reserva. Cada respuesta
-            queda guardada apenas se marca. Puede haber una sola publicada a la vez.
+            Preguntas cortas para saber qué opina la gente de la página de reservas. Salen en una ventana que
+            primero pregunta si la quieren completar, y son anónimas: no se guarda nombre, correo ni número de
+            reserva. Cada respuesta queda guardada apenas se marca. Quien la responde o la cierra no la vuelve
+            a ver en ese navegador. Puede haber una sola publicada a la vez.
           </p>
           <div id="encAviso" class="aviso-terminos" role="status" hidden>
             Falta activar la tabla de encuestas en la base de datos (ver el README del servidor). Podés armar
@@ -4202,7 +4204,7 @@
 
     // ===== Encuestas (Avanzado > Página pública > Encuestas) =====
     // Todo lo escrito (en el panel o por la gente) se muestra con textContent, nunca como HTML.
-    const ENC_LUGARES = [['reserva', 'Al terminar de reservar'], ['cancelar', 'Después de cancelar una reserva'], ['pagina', 'En una tarjeta en la página de reservas']];
+    const ENC_LUGARES = [['reserva', 'Después de reservar'], ['cancelar', 'Después de cancelar'], ['pagina', 'Al entrar a la página']];
     const ENC_TIPOS = [['estrellas', 'Estrellas (de 1 a 5)'], ['opcion', 'Elegir una opción'], ['varias', 'Elegir varias opciones'], ['texto', 'Texto libre']];
     const ENC_MAX = 12, ENC_MAX_PREGUNTAS = 8, ENC_MAX_OPCIONES = 10;
     let encuestas = [];
@@ -4414,6 +4416,7 @@
         ...campoEncuesta('Mensaje de agradecimiento', entradaEncuesta(e, 'gracias', 200, { placeholder: '¡Gracias por tu opinión!' })),
         crear('span', { className: 'etiqueta', textContent: '¿Dónde aparece?' }),
         ...lugares,
+        crear('p', { className: 'ayuda', textContent: 'Después de reservar: al cerrar la confirmación. Después de cancelar: enseguida. Al entrar: a los pocos segundos, solo si la persona todavía no empezó a reservar.' }),
         ...campoEncuesta('Mostrar hasta (opcional)', hasta, 'Después de ese día deja de aparecer. Vacío: hasta que la quites.'),
         crear('span', { className: 'etiqueta', textContent: 'Preguntas' }),
         crear('p', { className: 'ayuda', textContent: 'La primera conviene que sea de un toque (estrellas u opciones): recién al contestarla aparecen las demás.' }),
@@ -4428,8 +4431,9 @@
       ]);
       const previa = crear('div', { className: 'enc-previa' }, [
         crear('p', { className: 'vista-titulo', textContent: 'Vista previa' }),
+        crear('button', { type: 'button', className: 'btn-small', id: 'encProbarVentana', textContent: 'Probar la ventana', onclick: probarVentanaEncuesta }),
         crear('div', { className: 'cq-caja', id: 'encVistaPrevia' }),
-        crear('p', { className: 'ayuda', textContent: 'Se puede probar: no envía nada. Acá se ven todas las preguntas juntas; en la página, al principio solo la primera.' })
+        crear('p', { className: 'ayuda', textContent: 'Se puede probar: no envía nada. Acá se ven todas las preguntas juntas; en la ventana, al principio solo la primera.' })
       ]);
       const barra = crear('div', { className: 'barra-guardar enc-barra' }, [
         crear('button', { type: 'button', className: 'btn-small btn-secundario-chico', textContent: 'Guardar', onclick: () => guardarEncuesta(false) }),
@@ -4497,18 +4501,28 @@
       }));
     }
 
-    // El mismo componente de la página, en modo vista previa (no envía nada)
-    function previaEncuesta() {
-      const caja = document.getElementById('encVistaPrevia');
-      if (!caja || !encBorrador || !window.CEQEncuesta) return;
+    // El borrador como se vería publicado (los textos que faltan, con un reemplazo)
+    function encuestaDelBorrador() {
       const e = encBorrador;
-      CEQEncuesta.montar(caja, {
+      return {
         id: 'vista', titulo: e.titulo || '(sin título)', intro: e.intro, gracias: e.gracias, lugares: e.lugares,
         preguntas: e.preguntas.map((p, i) => ({
           id: `v${i}`, tipo: p.tipo, texto: p.texto || `(pregunta ${i + 1})`,
           opciones: p.opciones.map((o, j) => ({ id: `v${i}-${j}`, texto: o.texto || `(opción ${j + 1})` }))
         }))
-      }, { vistaPrevia: true, lugar: 'pagina', nivelTitulo: 'h4' });
+      };
+    }
+
+    // El mismo componente de la página, en modo vista previa (no envía nada)
+    function previaEncuesta() {
+      const caja = document.getElementById('encVistaPrevia');
+      if (!caja || !encBorrador || !window.CEQEncuesta) return;
+      CEQEncuesta.montar(caja, encuestaDelBorrador(), { vistaPrevia: true, lugar: 'pagina', nivelTitulo: 'h4' });
+    }
+
+    // La ventana tal como sale en la página, sin enviar ni recordar nada
+    function probarVentanaEncuesta() {
+      if (encBorrador && window.CEQEncuesta) CEQEncuesta.abrirVentana(encuestaDelBorrador(), { vistaPrevia: true });
     }
 
     // Lo que dejaría de verse en los resultados: preguntas u opciones quitadas, o tipos cambiados

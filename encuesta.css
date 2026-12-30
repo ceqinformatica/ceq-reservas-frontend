@@ -1,11 +1,30 @@
-/* Encuesta (index.html, cancelar.html y la vista previa de admin.html). Solo usa variables que
-   existen en las tres. */
+/* Encuesta: la ventana emergente (index.html, cancelar.html y admin.html) y la vista previa del
+   panel. Solo usa variables que existen en las tres. */
 .cq-caja { background: var(--tarjeta); border-radius: 18px; padding: 18px; min-width: 0; text-align: left; }
-.cq-caja.cq-blanca { background: var(--blanco); }
+
+/* La ventana: como las .modal-caja del sitio. La X queda fija arriba y lo demás hace scroll */
+.cq-ventana { margin: auto; padding: 0; border: 0; width: calc(100% - 32px); max-width: 500px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: hidden; border-radius: var(--radio); background: var(--blanco); color: var(--texto); box-shadow: var(--sombra); font-family: var(--f); text-align: left; }
+.cq-ventana[open] { display: flex; flex-direction: column; }
+.cq-ventana::backdrop { background: rgba(18, 42, 88, .5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.cq-sin-scroll, .cq-sin-scroll body { overflow: hidden; }
+.cq-ventana .cq-barra { flex: none; display: flex; justify-content: flex-end; padding: 10px 10px 0; }
+.cq-ventana .cq-x { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radio-chico); background: none; color: var(--suave); font: 400 28px/1 var(--f); cursor: pointer; }
+.cq-ventana .cq-ventana-cuerpo { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a9c9ee transparent; padding: 0 clamp(20px, 6vw, 34px) clamp(20px, 6vw, 34px); }
+.cq-ventana .cq-paso { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.cq-ventana .cq-consulta { margin: 0; font-size: clamp(21px, 5.6vw, 26px); font-weight: 800; letter-spacing: -.01em; line-height: 1.2; color: var(--marino); text-wrap: balance; }
+.cq-ventana .cq-cual { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--marino); }
+.cq-ventana .cq-aclara { margin: 0; font-size: 14px; color: var(--suave); }
+.cq-ventana .cq-botones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.cq-ventana .cq-si, .cq-ventana .cq-no { min-height: 48px; margin: 0; padding: 10px 14px; border: 2px solid var(--marino); border-radius: var(--radio-chico); font: 700 16px/1.25 var(--f); cursor: pointer; }
+.cq-ventana .cq-si { background: var(--marino); color: var(--blanco); }
+.cq-ventana .cq-no { background: var(--blanco); color: var(--marino); }
+.cq-ventana button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.cq-ventana .cq-titulo:focus { outline: none; }
+
 .cq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-family: var(--f); color: var(--texto); overflow-wrap: anywhere; }
 .cq [hidden] { display: none !important; }
-.cq .cq-cabecera { display: grid; gap: 4px; }
-.cq .cq-titulo { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--marino); }
+.cq .cq-cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.cq .cq-titulo { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--marino); overflow-wrap: anywhere; }
 .cq .cq-intro { font-size: 14px; line-height: 1.5; color: var(--suave); white-space: pre-line; }
 .cq .cq-preguntas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .cq .cq-pregunta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -46,5 +65,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .cq .cq-estrella, .cq .cq-pastilla { transition: background-color .15s, border-color .15s, color .15s; }
   .cq .cq-aparece { animation: cq-aparece .25s ease-out; }
+  .cq-ventana[open] { animation: cq-aparece .25s ease-out; }
 }
 @keyframes cq-aparece { from { opacity: 0; transform: translateY(-6px); } }

@@ -19,8 +19,8 @@
   <link rel="stylesheet" href="estilos.css?v=4">
   <noscript><style>.barra{position:static}.menu-boton{display:none!important}#menu{display:block!important}</style></noscript>
   <script src="menu.js?v=3" defer></script>
-  <link rel="stylesheet" href="encuesta.css?v=1">
-  <script src="encuesta.js?v=1"></script>
+  <link rel="stylesheet" href="encuesta.css?v=2">
+  <script src="encuesta.js?v=2"></script>
 
   <style>
     /* Propio de la página de reservas. Lo compartido con las otras páginas está en estilos.css */
@@ -228,11 +228,6 @@
       .t-hora { font-size: 19px; }
     }
     @media (max-width: 360px) { .resumen { grid-template-columns: minmax(0, 1fr); } }
-
-    /* ---------- Encuesta ---------- */
-    .encuesta-pagina { width: calc(100% - 2 * var(--margen)); max-width: 620px; margin: 0 auto clamp(32px, 3.4vw, 48px); border-radius: var(--radio); padding: clamp(20px, 2.6vw, 28px); }
-    .contenido:has(+ .encuesta-pagina:not([hidden])) { padding-bottom: 24px; }
-    @media (max-width: 420px) { .encuesta-pagina { width: calc(100% - 20px); padding: 20px 16px; } }
   </style>
 </head>
 <body>
@@ -393,9 +388,6 @@
     </section>
   </main>
 
-  <!-- Encuesta (admin supremo > Avanzado > Encuestas). Sin encuesta activa, queda oculta -->
-  <aside id="encuestaPagina" class="encuesta-pagina cq-caja" aria-label="Encuesta" hidden></aside>
-
   <script>
     const API_BASE = 'https://api.ceq-una.com/api';
     // Frente por defecto; si está deshabilitado y el Altillo no, aplicarEspacios() cambia al Altillo
@@ -408,9 +400,11 @@
     };
     let mostrarAvisoEspacio = {}; // false: el espacio está deshabilitado sin ventana al entrar
     let ventanaNovedades = null;   // viene de /api/configuracion (ver mostrarNovedades)
-    let encuestaPublica = null;    // viene de /api/configuracion (ver mostrarEncuestaPagina)
-    let encuestaPagina = null;     // la encuesta armada en la tarjeta de la página
-    let encuestaConfirmacion = null; // y la de la ventana de reserva confirmada
+    let encuestaPublica = null;    // viene de /api/configuracion (ver abrirEncuesta)
+    let ventanaEncuesta = null;    // la ventana emergente de la encuesta, mientras está abierta
+    let encuestaAlEntrarHecha = false; // ya salió, o la persona ya reservó: no se ofrece más al entrar
+    const ESPERA_ENCUESTA_MS = 6000;
+    const REINTENTO_ENCUESTA_MS = 3000;
     let diaSeleccionado = null;
     let horasSeleccionadas = [];
     let reservasActuales = [];
@@ -713,44 +707,44 @@
       actualizarAyudaReserva();
       llenarMotivosFrente();
       actualizarBotonAcompanantes();
-      mostrarEncuestaPagina();
+      revisarVentanaEncuesta();
     }
 
-    // Tarjeta de la encuesta al final de la página. La configuración se vuelve a pedir cada tanto:
-    // si ya está armada no se toca, para no borrar lo que la persona está marcando o escribiendo.
-    function mostrarEncuestaPagina() {
-      if (!window.CEQEncuesta) return;
-      const caja = document.getElementById('encuestaPagina');
+    // ===== Encuesta (admin supremo > Avanzado > Encuestas): ventana emergente, ver encuesta.js =====
+    function abrirEncuesta(lugar) {
+      if (!window.CEQEncuesta) return false;
+      const nueva = CEQEncuesta.abrirVentana(encuestaPublica, { api: API_BASE, lugar, alCerrar: () => { ventanaEncuesta = null; } });
+      if (nueva) ventanaEncuesta = nueva;
+      return !!nueva;
+    }
+
+    // La configuración se vuelve a pedir cada tanto: si la encuesta se despublicó o se cambió y la
+    // ventana todavía está preguntando, se quita. Si ya la está contestando, no se toca.
+    function revisarVentanaEncuesta() {
+      const v = ventanaEncuesta;
       const e = encuestaPublica;
-      if (encuestaPagina) {
-        if ((e && e.id === encuestaPagina.id && e.lugares.includes('pagina')) || encuestaPagina.hayRespuestas()) return;
-        quitarEncuestaPagina();
-      }
-      if (!CEQEncuesta.puedeMostrar(e, 'pagina')) return;
-      encuestaPagina = CEQEncuesta.montar(caja, e, { api: API_BASE, lugar: 'pagina', alCerrar: quitarEncuestaPagina });
-      const ventana = document.getElementById('modalConfirmacion');
-      caja.hidden = !!(encuestaConfirmacion && ventana && ventana.style.display === 'flex');
+      if (v && v.preguntando() && !(e && e.id === v.id && e.lugares.includes(v.lugar))) v.cerrar();
     }
 
-    function quitarEncuestaPagina() {
-      if (encuestaPagina) encuestaPagina.destruir();
-      encuestaPagina = null;
-      document.getElementById('encuestaPagina').hidden = true;
+    const hayOtraVentana = () => [...document.querySelectorAll('.modal')].some(m => m.style.display === 'flex') ||
+      !!document.querySelector('dialog[open], #menu.abierto');
+
+    // Con algo elegido o escrito, o el cursor en un campo, hay una reserva en curso
+    function empezoAReservar() {
+      if (diaSeleccionado || horasSeleccionadas.length) return true;
+      if (document.activeElement && document.activeElement.matches('input, select, textarea')) return true;
+      if (document.getElementById('acompLista').children.length) return true;
+      return [...document.querySelectorAll('.form-panel input:not(:disabled), .form-panel select, .form-panel textarea, #listaEspera input')]
+        .some(c => c.type === 'checkbox' ? c.checked : c.value.trim() !== '');
     }
 
-    // Dentro de la ventana de reserva confirmada, debajo de los botones: la confirmación es lo principal
-    function mostrarEncuestaConfirmacion() {
-      const caja = document.getElementById('encuestaConfirmacion');
-      if (encuestaConfirmacion) encuestaConfirmacion.destruir();
-      encuestaConfirmacion = null;
-      caja.hidden = true;
-      // Si la está contestando en la tarjeta de la página, no se le ofrece otra vez
-      if (!window.CEQEncuesta || (encuestaPagina && encuestaPagina.hayRespuestas()) || !CEQEncuesta.puedeMostrar(encuestaPublica, 'reserva')) return;
-      encuestaConfirmacion = CEQEncuesta.montar(caja, encuestaPublica, {
-        api: API_BASE, lugar: 'reserva', nivelTitulo: 'h4', alResponder: quitarEncuestaPagina
-      });
-      caja.hidden = false;
-      document.getElementById('encuestaPagina').hidden = true;
+    // Al entrar: un rato después de cargar y solo si no molesta. Si no, se vuelve a mirar más tarde
+    function programarEncuestaAlEntrar(espera) {
+      setTimeout(() => {
+        if (encuestaAlEntrarHecha) return;
+        if (!document.hidden && !hayOtraVentana() && !empezoAReservar() && abrirEncuesta('pagina')) encuestaAlEntrarHecha = true;
+        else programarEncuestaAlEntrar(REINTENTO_ENCUESTA_MS);
+      }, espera);
     }
 
     // Pone en `el` un texto del panel con **negritas** y comodines como {correo} (que van en
@@ -989,6 +983,7 @@
       abrirDiaDelEnlace();
       mostrarAvisosEspacios();
       iniciarActualizacionAutomatica();
+      programarEncuestaAlEntrar(ESPERA_ENCUESTA_MS);
     }
 
     // Enlace directo a un día (?fecha=AAAA-MM-DD&espacio=3), el que llega en el aviso de la
@@ -2215,7 +2210,7 @@
       extra.textContent = TEXTOS.confirmacion_extra;
       extra.hidden = !TEXTOS.confirmacion_extra;
       document.getElementById('confCalendario').href = enlaceGoogleCalendar(espacioId, fecha, horaInicio, horaFin);
-      mostrarEncuestaConfirmacion();
+      encuestaAlEntrarHecha = true; // después de reservar solo se ofrece al cerrar esta ventana
       document.getElementById('modalConfirmacion').style.display = 'flex';
       document.querySelector('#modalConfirmacion .modal-caja').scrollTop = 0;
     }
@@ -2258,8 +2253,9 @@
 
     function cerrarConfirmacionReserva() {
       document.getElementById('modalConfirmacion').style.display = 'none';
-      if (encuestaConfirmacion) encuestaConfirmacion.vaciar();
-      if (encuestaPagina) document.getElementById('encuestaPagina').hidden = false;
+      // La encuesta sale recién ahora, para no tapar los datos de la reserva. La espera corta evita
+      // que un doble toque en "Entendido" la conteste sin querer
+      setTimeout(() => { if (!hayOtraVentana()) abrirEncuesta('reserva'); }, 400);
     }
 
     let timeoutStatus = null;
@@ -2360,7 +2356,6 @@
       <p id="confExtra" class="conf-extra" style="font-size:14px;" hidden></p>
       <a id="confCalendario" class="btn-secundario btn-calendario" href="#" target="_blank" rel="noopener">Agregar a Google Calendar</a>
       <button class="btn-primary" onclick="cerrarConfirmacionReserva()">Entendido</button>
-      <div id="encuestaConfirmacion" class="cq-caja" hidden></div>
     </div>
   </div>
 
@@ -2564,6 +2559,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       const abierta = id => document.getElementById(id).style.display === 'flex';
+      // Que el mismo Escape no cierre además la encuesta, que se abre al cerrar la confirmación
+      if (abierta('modalConfirmacion')) e.preventDefault();
       if (abierta('modalConfirmacion')) cerrarConfirmacionReserva();
       else if (abierta('modalAvisoEspacio')) cerrarAvisoEspacio();
       else if (abierta('modalNovedades')) cerrarNovedades();
